@@ -32,6 +32,8 @@ SNAP = r"""
     hall: [...document.querySelectorAll('[data-enter-character]')].map(e => e.dataset.enterCharacter), retry: !!$('#retry-character-server'),
     slot: (() => { try { return sessionStorage.getItem('eo_hall_pick') || ''; } catch { return ''; } })(),
     iWon: /คุณคือ MVP/.test(body),
+    target: $('#target-panel')?.classList.contains('hidden') ? '' : t('#target-name'),
+    buffsHidden: !!$('#active-buffs .bb-more'),
     bless: (() => { const e = $('#active-buffs [data-buff^="town-"]');
       return e ? {town: 'town_' + e.dataset.buff.slice(5), left: e.querySelector('.bb-time')?.textContent || ''} : null; })(),
     bossTimer: t('#boss-timer'), idle: window.__eb ? (Date.now() - window.__eb.ownerAt) / 1000 : 1e9 };
@@ -87,7 +89,12 @@ class Game:
 
     def click(self, selector, timeout=4000, force=False):
         loc = self.page.locator(selector).locator("visible=true").first
-        self._act(lambda: loc.click(timeout=timeout, force=force))
+        try:
+            self._act(lambda: loc.click(timeout=timeout, force=force))
+        except PWError as e:
+            if self.page.is_closed():
+                raise
+            raise GameError(f"กดปุ่ม {selector} ไม่ได้ ({str(e).splitlines()[0][:60]})")
 
     def key(self, k):
         self._act(lambda: self.page.keyboard.press(k))
@@ -116,13 +123,33 @@ class Game:
         if self.snap()["modal"]:
             raise GameError("ปิดหน้าต่างในเกมไม่ได้")
 
+    KEYS = {"map": "m", "boss": "f", "inventory": "bi"}
+
     def open(self, window, proof):
         self.wake()
         if self.page.locator(proof).count():
             return
         self.close()
-        self.click(f'[data-window="{window}"]')
+        button = f'[data-window="{window}"]'
+        try:                                    # ปุ่มกระเป๋าหายไปเมื่อผู้เล่นกด "ซ่อนเมนู" จึงใช้ปุ่มลัดแทน
+            if not self.page.locator(button).locator("visible=true").count():
+                raise GameError(f"ไม่มีปุ่ม {button} บนจอ")
+            self.click(button, 1500)
+        except GameError:
+            if window not in self.KEYS:
+                raise
+            for k in self.KEYS[window]:
+                self.key(k)
+                if self.appears(proof, 2500):
+                    return
         self.page.wait_for_selector(proof, state="attached", timeout=5000)
+
+    def appears(self, proof, ms):
+        try:
+            self.page.wait_for_selector(proof, state="attached", timeout=ms)
+            return True
+        except PWError:
+            return False
 
     def board(self):
         self.open("boss", "#modal-layer [data-boss-countdown]")
@@ -146,8 +173,9 @@ class Game:
                 return
         raise GameError("สลับ AUTO ไม่ได้")
 
-    def set_targets(self, boss, only=()):
-        """ติ๊กเป้าหมาย AUTO ของแมพที่ยืนอยู่ only=รายชื่อมอนที่จะตี ถ้าไม่ใส่จะแค่เพิ่มบอสให้"""
+    def set_targets(self, boss, only=(), alone=False):
+        """ติ๊กเป้าหมาย AUTO ของแมพที่ยืนอยู่ only=รายชื่อมอนที่จะตี ถ้าไม่ใส่จะแค่เพิ่มบอสให้
+        alone=ตีบอสอย่างเดียว คืนรายชื่อมอนที่ติ๊กไว้ก่อนเปลี่ยน"""
         self.open("settings", '[data-settings-tab="combat"]')
         self.click('[data-settings-tab="combat"]')
         self.pause(0.4)
@@ -157,7 +185,7 @@ class Game:
         if lost or not now:
             self.close()
             raise GameError(f"ไม่มี {', '.join(lost) or 'รายชื่อมอน'} ในหน้าเป้าหมาย AUTO")
-        want = {n: n in only or n == boss if only else (on or n == boss) for n, on in now.items()}
+        want = {n: n in only or n == boss if only or alone else (on or n == boss) for n, on in now.items()}
         for name, on in want.items():
             if now[name] != on:
                 box = self.page.locator(f'label:has([data-auto-monster][value="{name}"])').first
@@ -171,6 +199,7 @@ class Game:
         self.close()
         if done != want:
             raise GameError("ตั้งเป้าหมาย AUTO ไม่สำเร็จ")
+        return [n for n, on in now.items() if on and n != boss]
 
     # ---------- เข้าเกม ----------
     def enter(self, slot):
@@ -223,13 +252,18 @@ class Game:
                 return True
         return False
 
-    def walk_to(self, x, y, near, deadline):
-        """เดินไปหาพิกัด ถ้าติดสิ่งกีดขวางจะลองเบี่ยงซ้ายขวา"""
+    def walk_to(self, x, y, near, deadline, goal=None):
+        """เดินไปหาพิกัด ถ้าติดสิ่งกีดขวางจะลองเบี่ยงซ้ายขวา คลิกโดน NPC จนหน้าต่าง goal เปิดก็ถือว่าถึงแล้ว"""
         turns, stuck, last = (0, -35, 35, -70, 70, -110, 110), 0, None
         while time.time() < deadline:
-            pos = self.snap()["pos"]
+            s = self.snap()
+            pos = s["pos"]
             if not pos:
                 raise GameError("อ่านพิกัดไม่ได้")
+            if s["modal"]:
+                if goal and self.page.locator(goal).count():
+                    return True
+                self.close()
             d = math.hypot(x - pos[0], y - pos[1])
             if d <= near:
                 return True
@@ -250,7 +284,9 @@ class Game:
 
     def talk(self, spot, proof, who):
         for _ in range(3):
-            self.walk_to(*spot, 90, time.time() + 40)
+            self.walk_to(*spot, 90, time.time() + 40, proof)
+            if self.page.locator(proof).count():
+                return
             self.key("e")
             try:
                 self.page.wait_for_selector(proof, timeout=2500)

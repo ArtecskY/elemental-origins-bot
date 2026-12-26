@@ -1,5 +1,6 @@
 import sys, json, tempfile, unittest, threading
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import ui
 from bot import Control
@@ -32,6 +33,10 @@ class T(unittest.TestCase):
         p.open_settings(); p.settings.channel.var.set("2"); p.settings.submit(); self.assertEqual(ctl.new_cfg["channel"], 2); self.assertEqual(len(got), 1)
         p.buttons["pause"].invoke(); self.assertTrue(ctl.paused.is_set()); p.buttons["resume"].invoke(); self.assertFalse(ctl.paused.is_set()); self.assertTrue(ctl.resume.is_set())
         p.buttons["screen"].invoke(); self.assertTrue(ctl.reset_screen.is_set())
+        opened = []; ui.webbrowser.open = opened.append; (d / "log.txt").write_text("เก่า\n" * 500 + "ติดปัญหาล่าสุด\n", encoding="utf8")
+        p.buttons["report"].invoke(); r = p.report; r.send.invoke(); self.assertEqual(opened, []); self.assertIn("พิมพ์ก่อน", errs[-1])
+        r.text.insert("1.0", "บอทไม่ตีบอส"); r.copy.invoke(); self.assertIn("ติดปัญหาล่าสุด", r.clipboard_get())
+        r.send.invoke(); q = parse_qs(urlparse(opened[0]).query); self.assertEqual(q["title"], ["[บั๊ก] บอทไม่ตีบอส"]); self.assertIn("ติดปัญหาล่าสุด", q["body"][0]); self.assertLess(len(opened[0]), 7500)
         p.quit()
         got.clear(); p = ui.Panel(c, Control(), start, path); self.assertEqual(len(got), 1); p.quit()   # เปิดครั้งต่อไปเริ่มเลย
 unittest.main()

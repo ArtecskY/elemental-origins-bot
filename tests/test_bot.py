@@ -14,7 +14,7 @@ def case(name, setup, until, check, limit=60, during=None, cfg=None):
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome", headless=True); pg = br.new_page(viewport={"width": 1280, "height": 900})
         pg.add_init_script(INIT); pg.goto((R / "tests/mock.html").as_uri()); pg.evaluate(setup)
-        B.Bot.RETRY = (2, 3, 4, 5); B.Bot.slot_file = Path(tempfile.mkdtemp()) / 'slot.txt'; ctl = B.Control(); lines = []; ctl.log = lambda t, alert=False: lines.append(t)
+        B.Bot.RETRY = (2, 3, 4, 5); B.Bot.slot_file = Path(tempfile.mkdtemp()) / 'slot.txt'; B.Bot.kept_file = B.Bot.slot_file.with_name('targets.json'); ctl = B.Control(); lines = []; ctl.log = lambda t, alert=False: lines.append(t)
         c = copy.deepcopy(cfg or CFG); c["url"] = pg.url; b = B.Bot(c, ctl, pg); t0 = time.time(); orig = pg.wait_for_timeout; st = {}
         def tick(ms):
             orig(ms)
@@ -36,7 +36,7 @@ def touch(pg, ctl, st, t, lines):
 def change(pg, ctl, st, t, lines):
     if t > 6 and "a" not in st: st["a"] = 1; ctl.new_cfg = {**CFG, "farm_map": "dark_fog", "bosses": ["snow"]}
 RING = {**CFG, "farm_mode": "material", "bosses": ["snow", "dark_fog"]}
-C = {**{k: {**CFG, "blessing": "town_light"} for k in ("bless", "bless_active", "bless_keep", "bless_poor", "bless_touch")},
+C = {"boss_only": {**CFG, "bosses": ["death_valley"]}, "menu_hidden": {**CFG, "bosses": ["death_valley"]}, **{k: {**CFG, "blessing": "town_light"} for k in ("bless", "bless_active", "bless_keep", "bless_poor", "bless_touch", "bless_tap", "bless_hidden")},
      "mat_fog": {**RING, "craft": ["warlord_ancient_ring"]}, "mat_done": {**RING, "craft": ["warlord_ancient_ring"]},
      "mobs": {**CFG, "farm_mobs": ["Gravebone Scorpion", "Dread Abyss Knight"]}}
 def at(sec, js):
@@ -58,6 +58,11 @@ CASES = [
  ("bless_active", "G.bless=Date.now()+9e3;G.blessTown='fire'", "G.bless>Date.now()+1e6&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("bless town_light") == 1 and any("ยังมีบัฟ ATK" in x for x in l), 45),
  ("bless_keep", "G.bless=Date.now()+1200e3", "false", lambda g, l, s, c: "go town_light" not in g["log"], 14),
  ("bless_poor", "G.gold=520000", "false", lambda g, l, s, c: "go town_light" not in g["log"] and any("ยังไม่ไปรับบัฟ" in x for x in l), 14),
+ ("auto_update", "0", "false", lambda g, l, s, c: c.restart.is_set() and any("กำลังอัปเดตเป็นรุ่น 9.9" in x for x in l), 25),
+ ("boss_only", "G.targets.death_valley=['Bloodwing Gargoyle'];G.spawn={death_valley:Date.now()+20e3};G.drift=1", "false", lambda g, l, s, c: not g.get("stray") and g["log"].count("route death_valley") == 2 and g["targets"]["death_valley"] == ["Bloodwing Gargoyle", "Gorath, Doom Colossus"] and not B.Bot.kept_file.read_text(encoding="utf8").strip("{}"), 42),
+ ("menu_hidden", "document.querySelector('[data-window=inventory]').style.display='none';G.spawn={death_valley:Date.now()+20e3}", "G.chest>0", lambda g, l, s, c: g["chest"] == 1 and not any("ติดปัญหา" in x for x in l), 45),
+ ("bless_tap", "G.tap=2", "G.bless&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("bless town_light") == 1 and not any("ติดปัญหา" in x for x in l), 25),
+ ("bless_hidden", "G.bless=Date.now()+1200e3;G.hide=1;setTimeout(()=>G.hide=0,8e3)", "false", lambda g, l, s, c: "go town_light" not in g["log"], 18),
  ("bless_touch", "G.touch=1;G.lag=1", "G.bless&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("bless town_light") == 1 and "ทำต่อ" in l, 55),
  ("reset_screen", "0", "false", lambda g, l, s, c: s["small"]["width"] == 700 and s["min"]["windowState"] == "minimized" and s["r1"] == s["home"] == s["r2"] and g["loads"] == 0 and sum("คืนขนาดหน้าจอเริ่มต้น" in x for x in l) == 2, 13),
  ("mat_fog", "0", "G.map==='dark_fog'&&G.auto&&G.gold>1002000", lambda g, l, s, c: g["targets"]["dark_fog"] == ["Abyss Veil Cultist", "Morthane, Nocturne Reaper"] and any("ยังขาด" in x for x in l) and any("Viridrax แต่ยังไม่ได้ติ๊ก" in x for x in l) and any("ต้องหาเอง: Ring Forge Stone" in x for x in l), 25),
@@ -79,6 +84,7 @@ CASES = [
 ]
 if __name__ == "__main__":
     D = {"owner_button": owner, "owner_touch": touch, "new_settings": change, "reset_screen": resize,
+         "auto_update": lambda pg, ctl, st, t, lines: setattr(ctl, "update", "9.9") if t > 6 else None,
          "re_restart": at(6, "kick('เซิร์ฟเวอร์รีสตาร์ทแล้ว · เข้าเกมใหม่ได้เลย','hall')"),
          "re_other_screen": at(6, "kick('บัญชีนี้เข้าสู่ระบบจากหน้าจอใหม่ · หน้าจอเดิมถูกออกจากเกมแล้ว','hall')"),
          "re_password": at(6, "kick('เซิร์ฟเวอร์รีสตาร์ทแล้ว','login')")}

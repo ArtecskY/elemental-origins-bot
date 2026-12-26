@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 HERE = Path(__file__).parent
 RAW = "https://raw.githubusercontent.com/ArtecskY/elemental-origins-bot"
 SAFE = re.compile(r"[A-Za-z0-9_-]+\.(py|json|txt|md)")
-OWN = {"config.json", "slot.txt", "log.txt", "version.json"}     # ไฟล์ของแต่ละเครื่อง ห้ามทับ
+OWN = {"config.json", "targets.json", "slot.txt", "log.txt", "version.json"}     # ไฟล์ของแต่ละเครื่อง ห้ามทับ
 
 
 def fetch(path):

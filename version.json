@@ -1,13 +1,14 @@
 {
- "version": "2.2",
+ "version": "2.3",
+ "released": "2026-12-27 04:31",
  "files": {
-  "bot.py": "8b2873fd0bd9405e13f8cc7af6fbee96dd155751e27ae6f87ae51ab37cc230fd",
-  "game.py": "cb47542d65aaa6b68135b66e673fb902acf77a511e1cfcbbf41043d0134fbb02",
+  "bot.py": "564b7fb1f07750182cc4be0ceb857907dd6cd71f4677cdb72382a25be5c0ad0e",
+  "game.py": "3a4bfbb73ae49b1f9460b42282eaec73f2be1de71a1c0f50322d1e6f4a4f4050",
   "logic.py": "4fa8aecf9613da2455ebf7cb2f6c4ad206a7ad57e22471464096985a2d190a7a",
-  "ui.py": "5b11c6090cd63a4db8a1b1aa03dd65a9c9b177f3d61e41186d1c62701d70a3fb",
-  "update.py": "4a363928ec95dc4eeee8f4b192a0e62a9a46db34a81e0ca5b2ddbf63842c8fb1",
+  "ui.py": "abb4fb9181442e58d2bb75f67dadc4f553f8b52a8ef7f8bb2ae36151d26d0393",
+  "update.py": "a03ed2865217b0afb23b94d1ef91b5d045535d1ebf7b52321ec5066d661d25cc",
   "recipes.json": "06d3dba4dea2cafe86cba3407ed7f0490c4661828f5756eb58d75a523efaebb9",
   "requirements.txt": "c71c43f79d2fd4e5ee1f3c22429287fbbc8935dfa24f64a0e821a0deb29b86c4",
-  "README.md": "0eac632db634f87319449ac3559b308d0af59f0e0153198c30082d9669c5dd09"
+  "README.md": "f41ccf77502719340d0c9d23ad63c7a072932b9a761032e04560eb033503f73f"
  }
 }

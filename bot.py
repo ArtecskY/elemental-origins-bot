@@ -1,6 +1,9 @@
-"""โปรแกรมล่าบอส Elemental Origins รุ่น 1"""
+"""โปรแกรมล่าบอส Elemental Origins"""
 import json
+import os
 import queue
+import subprocess
+import sys
 import threading
 import time
 from datetime import datetime
@@ -14,6 +17,7 @@ from logic import (BLESSINGS, BOSS_MAPS, parse_countdown, BOSS_NAMES, DEFAULT, M
                    map_id, missing, needed_bosses, plan_purchase)
 
 HERE = Path(__file__).parent
+BOSS_ONLY = "boss"
 VIEW = {"width": 1280, "height": 900}
 
 
@@ -28,6 +32,9 @@ class Control:
         self.lines = queue.Queue()
         self.status, self.next_boss = "กำลังเปิดเกม", "-"
         self.new_cfg = None
+        self.update = None               # รุ่นใหม่ที่รออัปเดต
+        self.editing = False             # เปิดหน้าตั้งค่าค้างอยู่
+        self.restart = threading.Event()
 
     def check(self):
         if self.stop.is_set():
@@ -44,6 +51,7 @@ class Control:
 
 class Bot:
     RETRY = (20, 60, 120, 300)       # วินาทีก่อนโหลดหน้าเกมใหม่แต่ละครั้ง
+    kept_file = HERE / "targets.json"
     slot_file = HERE / "slot.txt"    # ช่องตัวละครที่เล่นล่าสุด ไม่มีข้อมูลล็อกอิน
 
     def __init__(self, cfg, ctl, page):
@@ -83,9 +91,11 @@ class Bot:
         self.watch = FarmWatch(cfg["stuck_seconds"])
         self.shop_after = self.bless_after = 0
         self.bless_other = None
+        self.bless_until = self.bless_blind = 0      # พรหมดเมื่อไหร่ / เริ่มมองไม่เห็นไอคอนเมื่อไหร่
         self.farm_map, self.mobs = cfg["farm_map"], tuple(cfg["farm_mobs"])
         self.bag_at, self.told = 0, None
         self.targets = {}            # แมพ -> เป้าหมาย AUTO ที่ตั้งแล้ว
+        self.kept = self.load_kept()
 
     # ---------- วงหลัก ----------
     def run(self):
@@ -234,6 +244,11 @@ class Bot:
             return self.hunt(target)
         nxt = self.sched.next(time.time())
         free = nxt[1] - time.time() - lead if nxt else 999
+        if self.ctl.update and free > 120 and not self.ctl.editing:
+            self.ctl.log(f"กำลังอัปเดตเป็นรุ่น {self.ctl.update} แล้วเปิดกลับมาเอง")
+            self.ctl.restart.set()
+            self.ctl.stop.set()
+            return
         if self.need_potions(free):
             return self.buy_potions()
         if self.cfg["blessing"] and time.time() >= self.bless_after and free > 90 and self.need_blessing():
@@ -264,7 +279,7 @@ class Bot:
         spawn = self.sched.spawn[m]
         if spawn - time.time() > 25:
             g.walk_to(2600, 1500, 350, spawn - 20)
-        self.aim(m)
+        self.aim_boss(m)
         bag = g.bag()
         s = g.board()
         self.sched.update(s["board"], time.time())
@@ -297,20 +312,52 @@ class Bot:
         self.watch.gold = None
 
     def aim(self, m, mobs=()):
-        """ตั้งเป้าหมาย AUTO ครั้งเดียวต่อแมพ ถ้าตั้งไม่ได้ยังเล่นต่อ"""
-        if m in self.targets and mobs in ((), self.targets[m]):
+        """ตั้งเป้าหมาย AUTO สำหรับฟาร์ม ถ้าไม่ได้เลือกมอนไว้ จะคืนตัวที่เจ้าของติ๊กไว้ก่อนล่าบอส"""
+        old = self.kept.get(m, ())
+        if m in self.targets and mobs in ((), self.targets[m]) and not old:
             return
         try:
-            self.game.set_targets(BOSS_NAMES[m], mobs)
+            self.game.set_targets(BOSS_NAMES[m], mobs or old)
+            self.keep(m, None)
         except (GameError, PWError) as e:
-            self.ctl.log(f"ตั้งเป้าหมาย AUTO ที่{MAPS[m]}ไม่ได้ ให้ตั้งเองในเกม ({str(e).splitlines()[0][:80]})", True)
+            self.aim_failed(m, e)
         self.targets[m] = mobs
+
+    def aim_boss(self, m):
+        """ให้ AUTO ตีบอสอย่างเดียว ไม่อย่างนั้นจะเดินไปหามอนที่อยู่ใกล้กว่า"""
+        if self.targets.get(m) == BOSS_ONLY:
+            return
+        try:
+            before = self.game.set_targets(BOSS_NAMES[m], alone=True)
+            if before:
+                self.keep(m, before)
+        except (GameError, PWError) as e:
+            self.aim_failed(m, e)
+        self.targets[m] = BOSS_ONLY
+
+    def aim_failed(self, m, e):
+        self.ctl.log(f"ตั้งเป้าหมาย AUTO ที่{MAPS[m]}ไม่ได้ ให้ตั้งเองในเกม ({str(e).splitlines()[0][:80]})", True)
+
+    def keep(self, m, mobs):
+        """จำลงไฟล์ เผื่อโปรแกรมปิดก่อนได้คืนค่า"""
+        if mobs:
+            self.kept[m] = mobs
+        elif self.kept.pop(m, None) is None:
+            return
+        self.kept_file.write_text(json.dumps(self.kept, ensure_ascii=False), encoding="utf8")
+
+    def load_kept(self):
+        try:
+            return json.loads(self.kept_file.read_text(encoding="utf8"))
+        except (OSError, ValueError):
+            return {}
 
     def fight(self, m, limit=120):
         """คืน True ได้ MVP, False บอสตายแต่ไม่ได้, None หมดเวลา"""
-        g, start, pressed = self.game, time.time(), time.time()
+        g, name = self.game, BOSS_NAMES[m]
+        start = pressed = seen = time.time()
         while time.time() - start < limit:
-            s = g.snap()
+            s, now = g.snap(), time.time()
             if s["dead"]:
                 g.pause(0.5)
                 return g.snap()["iWon"]
@@ -318,15 +365,19 @@ class Bot:
                 self.ctl.log("ตายระหว่างตีบอส กลับเข้าไปใหม่")
                 g.warp(m)
                 pressed = 0
-            if time.time() - pressed > 20:
+            elif name in s["target"]:
+                seen = now                       # กำลังตีบอสอยู่ ห้ามกดวิ่งซ้ำ จะเดินออกจากบอส
+                if not s["auto"] and not s["modal"]:
+                    g.set_auto(True)
+            # ถึงแล้ว (AUTO เปิด) แต่ไม่ได้ตีบอสเกิน 3 วิ หรือยังวิ่งไม่ถึงใน 20 วิ: วิ่งไปจุดล่าสุดของบอสใหม่
+            lost = now - max(seen, pressed) > (3 if s["auto"] else 20)
+            if not pressed or lost:
                 b = g.board()["board"].get(m, "")
                 if "ACTIVE" not in b:
                     g.close()
                     return False
                 g.click(f'[data-boss-route="{m}"]')
                 pressed = time.time()
-            elif time.time() - pressed > 12 and not s["auto"] and not s["modal"]:
-                g.set_auto(True)
             g.pause(0.2)
         return None
 
@@ -436,12 +487,21 @@ class Bot:
         what, price = BLESSINGS[town]
         if s["bless"]:
             left, have = parse_countdown(s["bless"]["left"]) or 60, s["bless"]["town"]
+            self.bless_until, self.bless_blind = now + left, 0
             self.bless_after = now + min(left + 1, 60)
             if have != town and self.bless_other != have:
                 self.bless_other = have
                 self.ctl.log(f"ยังมีบัฟ {BLESSINGS.get(have, (have,))[0]} เหลือ {left // 60} นาที หมดแล้วจะไปรับ {what}")
             return False
-        self.bless_other = None
+        if now < self.bless_until:               # ไอคอนถูกบัฟสกิลเบียดไปซ่อน แต่เคยเห็นเวลาแล้ว
+            self.bless_after = min(self.bless_until + 1, now + 60)
+            return False
+        if s["buffsHidden"]:                     # ยังไม่รู้ว่ามีพรไหม รอบัฟสกิลหมดก่อน ไม่เกิน 1 นาที
+            self.bless_blind = self.bless_blind or now
+            if now - self.bless_blind < 60:
+                self.bless_after = now + 2
+                return False
+        self.bless_other, self.bless_blind = None, 0
         keep = self.cfg["potions"]["keep_gold"]
         if s["gold"] is not None and s["gold"] - price < keep:
             self.bless_after = now + 600
@@ -464,7 +524,8 @@ class Bot:
                 g.buy_blessing()
                 left = 1800
                 self.ctl.log(f"รับบัฟ {what} แล้ว จ่าย {price:,} G")
-            self.bless_after = time.time() + min(left + 1, 60) if g.snap()["bless"] else time.time() + left
+            self.bless_until = time.time() + left
+            self.bless_after = time.time() + min(left + 1, 60)
         except (GameError, PWError):
             self.bless_after = time.time() + 180
             raise
@@ -492,17 +553,31 @@ def work(cfg, ctl):
         ctl.status = "หยุดแล้ว"
 
 
-def watch_updates(ctl, every=1800):
-    """บอกในหน้าต่างควบคุมเมื่อมีรุ่นใหม่ระหว่างที่เปิดอยู่"""
+def watch_updates(ctl, every=300):
+    """เจอรุ่นใหม่แล้วแจ้งบอท บอทจะเปิดใหม่เองตอนว่างจากบอสและเจ้าของไม่ได้ใช้จอ"""
     seen = update.current()["version"]
+    if os.environ.get("EB_UPDATE_FAILED") and ctl.stop.wait(3600):      # เพิ่งโหลดไม่สำเร็จ เว้น 1 ชั่วโมง
+        return
     while not ctl.stop.wait(every):
         try:
             new = update.latest()["version"]
             if update.number(new) > update.number(seen):
                 seen = new
-                ctl.log(f"มีรุ่นใหม่ {new} ปิดแล้วเปิดโปรแกรมใหม่เพื่ออัปเดต", True)
+                ctl.update = new
+                ctl.log(f"มีรุ่นใหม่ {new} จะอัปเดตเองตอนว่างจากบอส")
         except Exception:
             pass                     # เน็ตหลุดหรืออ่านไม่ได้ ค่อยเช็กรอบหน้า
+
+
+def title(info):
+    """ชื่อหน้าต่าง: รุ่นและเวลาที่ปล่อยรุ่นนั้น (เวลาไทย)"""
+    text = f"บอทล่าบอส Elemental Origins v{info['version']}"
+    try:
+        t = datetime.strptime(info["released"], "%Y-%m-%d %H:%M")
+    except (KeyError, ValueError):
+        return text
+    month = "ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.".split()[t.month - 1]
+    return f"{text} · อัปเดตล่าสุด {t.day} {month} {t.year} {t:%H:%M} น."
 
 
 def main():
@@ -523,9 +598,27 @@ def main():
 
     threading.Thread(target=watch_updates, args=(ctl,), daemon=True).start()
     panel = Panel(cfg, ctl, start, path)
-    panel.root.title(f"บอทล่าบอส Elemental Origins v{update.current()['version']}")
+    panel.root.title(title(update.current()))
     panel.root.mainloop()
+    return RESTART if ctl.restart.is_set() else 0
+
+
+RESTART = 75
+
+
+def launch():
+    """เปิดบอทเป็นโปรแกรมย่อย ถ้าจบด้วยรหัส RESTART ให้อัปเดตแล้วเปิดใหม่"""
+    env = dict(os.environ)
+    while True:
+        code = subprocess.call([sys.executable, str(HERE / "bot.py"), "--child"], env=env)
+        if code != RESTART:
+            return code
+        before = update.current()["version"]
+        subprocess.call([sys.executable, str(HERE / "update.py")])
+        env.pop("EB_UPDATE_FAILED", None)
+        if update.current()["version"] == before:
+            env["EB_UPDATE_FAILED"] = "1"
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() if "--child" in sys.argv else launch())

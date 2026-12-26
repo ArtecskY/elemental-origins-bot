@@ -1,8 +1,11 @@
 """หน้าต่างควบคุมและหน้าตั้งค่า"""
 import json
 import tkinter as tk
+import webbrowser
 from tkinter import messagebox, ttk
+from urllib.parse import urlencode
 
+import update
 from logic import BLESSINGS, BOSS_MAPS, DATA, MAPS, MOBS, RECIPES, TOWNS, validate
 
 LEVELS = {"origin": 20, "harbor": 24, "lava": 32, "snow": 45, "jungle": 70, "dark_fog": 90,
@@ -13,6 +16,67 @@ MP = {"mana_potion": "Azure (90 MP)", "greater_mana_potion": "Royal (260 MP)", "
 PIECES = {"weapon": "อาวุธ", "armor": "เกราะ", "helmet": "หมวก", "gloves": "ถุงมือ", "boots": "รองเท้า",
           "necklace": "สร้อย", "ring": "แหวน", "shield": "โล่"}
 FONT = ("Tahoma", 10)
+
+
+ISSUES = "https://github.com/ArtecskY/elemental-origins-bot/issues/new"
+
+
+def report(kind, text, log):
+    """ข้อความแจ้งปัญหา คืน (หัวข้อ, เนื้อหา, ลิงก์) เนื้อหามีรุ่นและ log ท้ายๆ ไม่มีไฟล์ตั้งค่าหรือข้อมูลล็อกอิน"""
+    title = f"[{kind}] {text.splitlines()[0][:80]}"
+    head = f"{text}\n\nรุ่น {update.current()['version']}\n"
+    lines = log.splitlines()[-40:] if kind == "บั๊ก" else []
+    while True:
+        body = head + ("\n```\n" + "\n".join(lines) + "\n```\n" if lines else "")
+        link = f"{ISSUES}?{urlencode({'title': title, 'body': body})}"
+        if len(link) < 7500 or not lines:       # GitHub รับลิงก์ยาวได้จำกัด
+            return title, body, link
+        lines = lines[1:]
+
+
+class Report(tk.Toplevel):
+    def __init__(self, root, log):
+        super().__init__(root)
+        self.log = log
+        self.title("แจ้งปัญหา / อยากได้อะไรเพิ่ม")
+        self.attributes("-topmost", True)
+        self.kind = tk.StringVar(self, "บั๊ก")
+        row = tk.Frame(self)
+        row.pack(anchor="w", padx=12, pady=(10, 0))
+        for k in ("บั๊ก", "อยากได้เพิ่ม"):
+            tk.Radiobutton(row, text=k, variable=self.kind, value=k, font=FONT).pack(side="left")
+        self.text = tk.Text(self, width=52, height=8, font=FONT)
+        self.text.pack(padx=12, pady=6)
+        tk.Label(self, font=("Tahoma", 8), justify="left", text="กดส่งแล้วเบราว์เซอร์จะเปิดหน้า GitHub ที่กรอกไว้ให้ ตรวจแล้วกด Create เอง\n"
+                 "ทุกคนเห็นข้อความนี้ได้ อย่าใส่รหัสผ่าน (บั๊กจะแนบ log ท้ายๆ ให้)\n"
+                 "ไม่มีบัญชี GitHub: กดคัดลอก แล้วส่งให้คนที่ให้โปรแกรมมา").pack(anchor="w", padx=12)
+        row = tk.Frame(self)
+        row.pack(pady=10)
+        self.send = tk.Button(row, text="ส่ง", bg="#7fc97f", width=12, font=FONT, command=self.submit)
+        self.send.pack(side="left", padx=5)
+        self.copy = tk.Button(row, text="คัดลอก", width=12, font=FONT, command=self.to_clipboard)
+        self.copy.pack(side="left", padx=5)
+
+    def make(self):
+        text = self.text.get("1.0", "end").strip()
+        if not text:
+            messagebox.showerror("แจ้งปัญหา", "พิมพ์ก่อนว่าเจออะไร หรืออยากได้อะไร", parent=self)
+            return None
+        log = self.log.read_text(encoding="utf8", errors="replace") if self.log.exists() else ""
+        return report(self.kind.get(), text, log)
+
+    def submit(self):
+        made = self.make()
+        if made:
+            webbrowser.open(made[2])
+            self.destroy()
+
+    def to_clipboard(self):
+        made = self.make()
+        if made:
+            self.clipboard_clear()
+            self.clipboard_append(made[0] + "\n" + made[1])
+            self.copy.config(text="คัดลอกแล้ว")
 
 
 def save(path, cfg):
@@ -201,7 +265,7 @@ class Panel:
     def __init__(self, cfg, ctl, start, path):
         """start(cfg) เริ่มบอทและคืนเธรดของบอท"""
         self.cfg, self.ctl, self.start, self.path = cfg, ctl, start, path
-        self.worker = self.settings = None
+        self.worker = self.settings = self.report = None
         r = self.root = tk.Tk()
         r.title("บอทล่าบอส Elemental Origins")
         r.attributes("-topmost", True)
@@ -215,6 +279,7 @@ class Panel:
                                        ("resume", "ให้บอททำต่อ", self.resume, "#7fc97f"),
                                        ("settings", "ตั้งค่า", self.open_settings, "#a9c7e8"),
                                        ("screen", "รีหน้าจอ", ctl.reset_screen.set, "#d5c4e8"),
+                                       ("report", "แจ้งปัญหา", self.open_report, "#f0b48a"),
                                        ("stop", "หยุด", ctl.stop.set, "#e57373")):
             b = self.buttons[name] = tk.Button(row, text=text, command=cmd, bg=color, width=10, height=2)
             b.pack(side="left", padx=4)
@@ -232,6 +297,11 @@ class Panel:
         self.ctl.paused.clear()
         self.ctl.resume.set()
 
+    def open_report(self):
+        if self.report and self.report.winfo_exists():
+            return self.report.lift()
+        self.report = Report(self.root, self.path.with_name("log.txt"))
+
     def open_settings(self):
         if self.settings and self.settings.winfo_exists():
             return self.settings.lift()
@@ -247,6 +317,9 @@ class Panel:
             self.worker = self.start(cfg)
 
     def refresh(self):
+        self.ctl.editing = any(w and w.winfo_exists() for w in (self.settings, self.report))
+        if self.ctl.restart.is_set() and not (self.worker and self.worker.is_alive()):
+            return self.root.destroy()           # ตัวเปิดโปรแกรมจะอัปเดตแล้วเปิดใหม่
         self.status.set(self.ctl.status)
         self.next.set(f"บอสถัดไป: {self.ctl.next_boss}")
         while not self.ctl.lines.empty():
