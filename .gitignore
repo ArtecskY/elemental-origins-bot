@@ -1,0 +1,9 @@
+.venv/
+profile/
+config.json
+slot.txt
+log.txt
+error-*.png
+__pycache__/
+*.new
+*.tmp

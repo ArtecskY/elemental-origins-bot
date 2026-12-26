@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf8"><body style="margin:0"><canvas id="cv" width="1280" height="800" style="position:absolute;left:0;top:0"></canvas>
+<div id="hud" style="position:absolute;top:0;left:0;background:#ccc"><b id="gold">1,000,000</b> <b id="map-name">หุบเขามรณะ</b> <span id="coords">X:280 Y:1440</span>
+<button id="map-channel">CH 3 · PK</button><b id="hp-text">4000 / 4618</b><small id="boss-timer"></small>
+<button data-window="settings">set</button><button data-window="boss">boss</button><button data-window="map">map</button><button data-window="inventory">bag</button>
+<button id="auto-battle">AUTO</button><button id="auto-potion" class="active">P</button><button id="auto-loot" class="active">L</button>
+<button class="skill s4" data-action="skill-4" data-potion-pick="1" data-qty="400">HP</button><button class="skill s5" data-action="skill-5" data-potion-pick="1" data-qty="400">MP</button></div>
+<div id="msg" style="position:absolute;top:60px"></div><div id="modal-layer" style="position:absolute;top:100px;left:300px;background:#eee"></div>
+<script>
+const M={capital:'นครหลวงแห่งธาตุ',town_dark:'เมืองรัตติกาล',town_light:'เมืองประภา',jungle:'ป่าดงดิบ',death_valley:'หุบเขามรณะ',dark_fog:'หมอกมืดมรณะ',snow:'ภูเขาหิมะ'};
+const $=s=>document.querySelector(s),L=$('#modal-layer');
+const G=window.G={map:'death_valley',x:280,y:1440,gold:1000000,hp:400,mp:400,chest:0,auto:false,frozen:false,spawn:{},buys:[],log:[],spendOther:0,win:true,premium:true};
+for(const m of ['jungle','dark_fog','snow','death_valley'])G.spawn[m]=Date.now()+3600e3;
+const MON={death_valley:['Gravebone Scorpion','Bloodwing Gargoyle','Dread Abyss Knight','Gorath, Doom Colossus'],dark_fog:['Nocturne Wraith','Plaguefang Hound','Abyss Veil Cultist','Morthane, Nocturne Reaper'],jungle:['Venomscale Raptor','Viridrax, Emerald Hydra'],snow:['Icefang Wolf','Frost King Ymir']};
+G.targets={death_valley:['Bloodwing Gargoyle']};G.bag={};G.enters=0;G.loads=+(sessionStorage.loads||0);sessionStorage.loads=G.loads+1;
+const page=h=>{$('#hud').style.display='none';L.innerHTML='';$('#msg').innerHTML=h};
+const kick=(msg,next)=>{sessionStorage.next=next;page(`<form id="login-form"><input id="login-username"><input id="login-password"><p>${msg}</p></form>`)};
+const hall=()=>{page('<button data-pick-slot="slot1">1</button><button data-pick-slot="slot2">2</button><button data-delete-character="slot2">ลบ</button><button data-enter-character="slot2" hidden>เข้าเกม</button>');sessionStorage.eo_hall_pick='slot1';
+ $('[data-pick-slot=slot2]').onclick=()=>{sessionStorage.eo_hall_pick='slot2';$('[data-enter-character]').hidden=false};$('[data-delete-character]').onclick=()=>G.log.push('DELETE');
+ $('[data-enter-character]').onclick=()=>{$('#msg').innerHTML='';sessionStorage.next='';setTimeout(()=>{$('#hud').style.display='';G.enters++},800)}};
+sessionStorage.eo_hall_pick=sessionStorage.eo_hall_pick||'slot2';
+setTimeout(()=>{if(sessionStorage.next==='hall')hall();if(sessionStorage.next==='login')kick('เข้าสู่ระบบ','login')},0);
+const cd=m=>{const s=Math.ceil((G.spawn[m]-Date.now())/1000);return s<=0?'ACTIVE':`SPAWN ${s/60|0}:${String(s%60).padStart(2,'0')}`};
+const paint=()=>{$('#gold').textContent=G.gold.toLocaleString();$('#map-name').textContent=M[G.map]+' ';$('#coords').textContent=`X:${G.x|0} Y:${G.y|0}`;$('#auto-battle').className=G.auto?'active':'';
+ $('.s4').dataset.qty=G.hp;$('.s5').dataset.qty=G.mp;document.querySelectorAll('[data-boss-countdown]').forEach(e=>e.textContent=cd(e.dataset.bossCountdown))};
+setInterval(()=>{if(G.auto&&!G.frozen&&!sessionStorage.frozen&&!/town|capital/.test(G.map)&&(G.targets[G.map]||['x']).length){G.gold+=100;G.x+=3}paint()},200);
+$('#auto-battle').onclick=()=>{G.auto=!G.auto;paint()};
+$('#cv').onclick=e=>{const dx=e.clientX-640,dy=e.clientY-450;G.x+=dx;G.y+=dy;paint()};
+const W={settings(){L.innerHTML='<button data-settings-tab="combat">ต่อสู้</button><div id="p" hidden>'+(MON[G.map]||[]).map(n=>`<label class="auto-monster-choice"><input type="checkbox" data-auto-monster value="${n}" ${(G.targets[G.map]||MON[G.map]).includes(n)?'checked':''}><span>${n}</span></label>`).join('')+'<label><input type="checkbox" id="auto-target-boss">boss</label></div>';
+  L.querySelector('[data-settings-tab]').onclick=()=>L.querySelector('#p').hidden=false;L.querySelectorAll('[data-auto-monster]').forEach(e=>e.onchange=()=>G.targets[G.map]=[...L.querySelectorAll('[data-auto-monster]:checked')].map(x=>x.value))},
+ boss(){L.innerHTML=(G.spawn[G.map]?`<button data-boss-route="${G.map}">AUTO RUN TO BOSS</button>`:'')+Object.keys(G.spawn).map(m=>`<p><strong data-boss-countdown="${m}">SYNCING</strong><small data-boss-mvp="${m}">MVP</small></p>`).join('');
+  L.querySelector('[data-boss-route]')?.addEventListener('click',()=>{L.innerHTML='';const m=G.map;if(cd(m)!=='ACTIVE'){G.log.push('early');return}G.log.push('route '+m);
+   setTimeout(()=>{G.auto=true;setTimeout(()=>{G.spawn[m]=Date.now()+1800e3;if(G.win)G.chest++;$('#msg').innerHTML='FIELD BOSS DEFEATED '+(G.win?'คุณคือ MVP!':'');setTimeout(()=>$('#msg').innerHTML='',4000)},700)},500)})},
+ map(){L.innerHTML='<svg width="600" height="60">'+Object.keys(M).map((m,i)=>`<g data-atlas-node="${m}" tabindex="0"><circle cx="${40+i*90}" cy="30" r="20"/></g>`).join('')+'</svg><div id="det"></div>';
+  L.querySelectorAll('g').forEach(g=>g.onclick=()=>{const m=g.dataset.atlasNode;$('#det').innerHTML=G.premium?`<button data-map-warp="${m}">✦ วาร์ปทันที</button>`:`<button data-map-travel="${m}">เดิน</button>`;$('#det button').onclick=()=>{L.innerHTML='';G.log.push('go '+m);setTimeout(()=>{G.map=m;G.x=/town/.test(m)?1120:280;G.y=/town/.test(m)?900:1440;G.frozen=false;G.auto=false;paint()},600)}})},
+ inventory(){L.innerHTML=`<article class="item-slot" aria-label="Viridrax Relic Chest">${G.chest}</article><article class="item-slot" aria-label="ยา">5</article>`+Object.entries(G.bag).map(([n,q])=>`<article class="item-slot" aria-label="${n}">${q}</article>`).join('')}};
+document.querySelectorAll('[data-window]').forEach(b=>b.onclick=()=>W[b.dataset.window]());
+const P={potion_large:450,greater_mana_potion:220};
+function shop(pick='potion_large',q=1){L.innerHTML=`<div class="svc-shop"><button data-shop-premium="x">เพชร</button>${Object.keys(P).map(p=>`<div data-potion-pick="${p}">${p}</div>`).join('')}<span data-buy-total>${P[pick]*q}</span><input type="number" data-qty-input="buy" value="${q}"><button data-potion-buy="${pick}">ซื้อ</button></div>`;
+ L.querySelector('[data-shop-premium]').onclick=()=>G.spendOther++;
+ L.querySelectorAll('[data-potion-pick]').forEach(d=>d.onclick=()=>shop(d.dataset.potionPick));
+ const i=L.querySelector('input');i.oninput=()=>L.querySelector('[data-buy-total]').textContent=(P[pick]*i.value).toLocaleString();
+ L.querySelector('[data-potion-buy]').onclick=()=>{const n=+i.value,c=n*P[pick];const d=()=>{G.gold-=c;G.buys.push([pick,n]);pick==='potion_large'?G.hp+=n:G.mp+=n;shop(pick)};
+  if(c>=1e5){const b=document.createElement('button');b.textContent='ซื้อเลย';b.onclick=d;L.append(b)}else d()}}
+G.bless=0;const clock=()=>{const s=Math.ceil((G.bless-Date.now())/1000);return s>0?`<span data-bless-left>${s/60|0}:${String(s%60).padStart(2,'0')}</span>`:''};
+function town(tab){L.innerHTML='<div class="svc-town"><button data-service-tab="goods">ของ</button><button data-service-tab="bless">พร</button>'+(tab?clock()+'<button data-town-bless>รับพร</button>':'')+'</div>';L.querySelector('[data-service-tab=bless]').onclick=()=>town(1);
+ if(tab)L.querySelector('[data-town-bless]').onclick=()=>{G.gold-=30000;G.bless=Date.now()+1800e3;G.log.push('bless '+G.map);town(1)}}
+addEventListener('keydown',e=>{if(e.key==='e'&&/town/.test(G.map)&&Math.hypot(G.x-1060,G.y-600)<150)town();if(e.key==='Escape')L.innerHTML='';if(e.key==='e'&&G.map==='town_dark'&&Math.hypot(G.x-1520,G.y-600)<150)shop()});paint();
+</script>

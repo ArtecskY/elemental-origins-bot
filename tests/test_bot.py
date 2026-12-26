@@ -1,0 +1,84 @@
+"""รันบอทจริงกับเกมจำลอง (Chrome แบบไม่แสดงหน้าต่าง)"""
+import sys, threading, time, copy, json, tempfile
+from pathlib import Path
+R = Path(__file__).parents[1]; sys.path.insert(0, str(R))
+from playwright.sync_api import sync_playwright
+import bot as B
+from game import INIT
+from logic import DEFAULT
+CFG = copy.deepcopy(DEFAULT)
+CFG.update(leave_before_seconds=12, owner_idle_seconds=5, stuck_seconds=5)
+
+def case(name, setup, until, check, limit=60, during=None, cfg=None):
+    if len(sys.argv) > 1 and sys.argv[1] not in name: return True
+    with sync_playwright() as p:
+        br = p.chromium.launch(channel="chrome", headless=True); pg = br.new_page(viewport={"width": 1280, "height": 900})
+        pg.add_init_script(INIT); pg.goto((R / "tests/mock.html").as_uri()); pg.evaluate(setup)
+        B.Bot.RETRY = (2, 3, 4, 5); B.Bot.slot_file = Path(tempfile.mkdtemp()) / 'slot.txt'; ctl = B.Control(); lines = []; ctl.log = lambda t, alert=False: lines.append(t)
+        c = copy.deepcopy(cfg or CFG); c["url"] = pg.url; b = B.Bot(c, ctl, pg); t0 = time.time(); orig = pg.wait_for_timeout; st = {}
+        def tick(ms):
+            orig(ms)
+            if during: during(pg, ctl, st, time.time() - t0, lines)
+            if time.time() - t0 > limit or pg.evaluate(until): ctl.stop.set()
+        pg.wait_for_timeout = tick
+        b.run(); g = pg.evaluate("G"); br.close()
+    ok = check(g, lines, st, ctl)
+    print("PASS" if ok else "FAIL", name, f"{time.time()-t0:.0f}s"); 
+    if not ok: print("   ", g, *lines, sep="\n    ")
+    return ok
+
+def owner(pg, ctl, st, t, lines):
+    if t > 6 and "a" not in st: ctl.paused.set(); st["a"] = 1
+    if t > 7.5 and "n" not in st: st["n"] = pg.evaluate("G.log.length+document.querySelector('#modal-layer').childElementCount")
+    if t > 12 and "m" not in st: st["m"] = pg.evaluate("G.log.length+document.querySelector('#modal-layer').childElementCount"); ctl.paused.clear(); ctl.resume.set()
+def touch(pg, ctl, st, t, lines):
+    if t > 6 and "a" not in st: st["a"] = 1; pg.mouse.click(640, 700)
+def change(pg, ctl, st, t, lines):
+    if t > 6 and "a" not in st: st["a"] = 1; ctl.new_cfg = {**CFG, "farm_map": "dark_fog", "bosses": ["snow"]}
+RING = {**CFG, "farm_mode": "material", "bosses": ["snow", "dark_fog"]}
+C = {"bless": {**CFG, "blessing": "town_light"}, "bless_active": {**CFG, "blessing": "town_light"}, "bless_poor": {**CFG, "blessing": "town_light"},
+     "mat_fog": {**RING, "craft": ["warlord_ancient_ring"]}, "mat_done": {**RING, "craft": ["warlord_ancient_ring"]},
+     "mobs": {**CFG, "farm_mobs": ["Gravebone Scorpion", "Dread Abyss Knight"]}}
+def at(sec, js):
+    def f(pg, ctl, st, t, lines):
+        if t > sec and "a" not in st: st["a"] = 1; pg.evaluate(js)
+    return f
+def resize(pg, ctl, st, t, lines):
+    def win(**b):
+        c = st["c"]; w = c.send("Browser.getWindowForTarget")
+        if b: c.send("Browser.setWindowBounds", {"windowId": w["windowId"], "bounds": b})
+        return c.send("Browser.getWindowForTarget")["bounds"]
+    if "c" not in st: st["c"] = pg.context.new_cdp_session(pg); st["home"] = win()
+    if t > 5 and "a" not in st: st["small"] = win(width=700, height=500, left=200, top=100); st["a"] = 1; ctl.reset_screen.set()
+    if t > 8 and "b" not in st: st["r1"] = win(); st["b"] = 1; ctl.paused.set(); win(windowState="minimized")
+    if t > 9 and "d" not in st: st["d"] = 1; st["min"] = win(); ctl.reset_screen.set()
+    if t > 11 and "r2" not in st: st["r2"] = win()
+CASES = [
+ ("bless", "0", "G.bless&&G.map==='death_valley'&&G.auto&&G.gold>971000", lambda g, l, s, c: g["log"].count("bless town_light") == 1 and any("รับบัฟ Gold +10%" in x for x in l), 35),
+ ("bless_active", "G.bless=Date.now()+1200e3", "G.log.includes('go town_light')&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: "bless town_light" not in g["log"] and any("เหลือ 19 นาที" in x for x in l), 35),
+ ("bless_poor", "G.gold=520000", "G.log.includes('go town_light')&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: "bless town_light" not in g["log"] and any("ไม่ได้รับบัฟ" in x for x in l), 35),
+ ("reset_screen", "0", "false", lambda g, l, s, c: s["small"]["width"] == 700 and s["min"]["windowState"] == "minimized" and s["r1"] == s["home"] == s["r2"] and g["loads"] == 0 and sum("คืนขนาดหน้าจอเริ่มต้น" in x for x in l) == 2, 13),
+ ("mat_fog", "0", "G.map==='dark_fog'&&G.auto&&G.gold>1002000", lambda g, l, s, c: g["targets"]["dark_fog"] == ["Abyss Veil Cultist", "Morthane, Nocturne Reaper"] and any("ยังขาด" in x for x in l) and any("Viridrax แต่ยังไม่ได้ติ๊ก" in x for x in l) and any("ต้องหาเอง: Ring Forge Stone" in x for x in l), 25),
+ ("mat_done", "G.bag={'ผลึกหมอกรัตติกาล':9,'ดวงวิญญาณภูตหมอก':3,'Glacial Sigil':1,'Ring Forge Stone':2};G.chest=1", "G.map==='death_valley'&&G.auto&&G.gold>1002000", lambda g, l, s, c: any("วัตถุดิบครบ" in x for x in l), 20),
+ ("mobs", "0", "G.auto&&G.gold>1002000", lambda g, l, s, c: g["targets"]["death_valley"] == ["Gravebone Scorpion", "Dread Abyss Knight", "Gorath, Doom Colossus"], 20),
+ ("keep_targets", "0", "G.auto&&G.gold>1002000", lambda g, l, s, c: g["targets"]["death_valley"] == ["Bloodwing Gargoyle", "Gorath, Doom Colossus"], 20),
+ ("re_restart", "0", "G.enters>0&&G.auto", lambda g, l, s, c: g["enters"] == 1 and "DELETE" not in g["log"] and "เข้าเกมแล้ว" in l, 40),
+ ("re_other_screen", "0", "false", lambda g, l, s, c: c.paused.is_set() and g["loads"] == 0 and any("หน้าจออื่น" in x for x in l), 14),
+ ("re_password", "0", "false", lambda g, l, s, c: g["enters"] == 0 and g["loads"] >= 1 and any("ล็อกอินเอง" in x for x in l) and not c.paused.is_set(), 18),
+ ("new_settings", "0", "G.map==='dark_fog'&&G.auto", lambda g, l, s, c: "ใช้การตั้งค่าใหม่แล้ว" in l and g["map"] == "dark_fog", 30),
+ ("boss_win", "G.spawn.jungle=Date.now()+20e3", "G.chest>0&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("route jungle") == 1 and "early" not in g["log"] and any("ได้ MVP" in x and "Viridrax Relic Chest +1" in x for x in l)),
+ ("boss_lose_travel", "G.win=false;G.premium=false;G.spawn.snow=Date.now()+15e3", "G.log.includes('route snow')&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: any("ไม่ได้ MVP" in x for x in l)),
+ ("potions", "G.hp=20;G.mp=30", "G.buys.length>1&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["buys"] == [["potion_large", 300], ["greater_mana_potion", 300]] and g["spendOther"] == 0),
+ ("potions_poor", "G.hp=20;G.gold=100000", "G.log.includes('go town_dark')&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["buys"] == [] and any("ไม่ได้ซื้อ" in x for x in l)),
+ ("stuck_then_halt", "sessionStorage.frozen=1", "false", lambda g, l, s, c: any("เปิด AUTO ใหม่" in x for x in l) and any("วาร์ปกลับ" in x for x in l) and any("โหลดเกมใหม่" in x for x in l) and any("พักการทำงาน" in x for x in l) and c.paused.is_set(), 50),
+ ("owner_button", "G.spawn.jungle=Date.now()+18e3", "G.chest>0", lambda g, l, s, c: s["n"] == s["m"] and "ทำต่อ" in l),
+ ("owner_touch", "0", "false", lambda g, l, s, c: "พักให้เจ้าของใช้จอ" in l and "ทำต่อ" in l, 16),
+ ("wrong_channel", "document.querySelector('#map-channel').textContent='CH 1'", "false", lambda g, l, s, c: any("แชแนล" in x for x in l) and g["log"] == [], 4),
+]
+if __name__ == "__main__":
+    D = {"owner_button": owner, "owner_touch": touch, "new_settings": change, "reset_screen": resize,
+         "re_restart": at(6, "kick('เซิร์ฟเวอร์รีสตาร์ทแล้ว · เข้าเกมใหม่ได้เลย','hall')"),
+         "re_other_screen": at(6, "kick('บัญชีนี้เข้าสู่ระบบจากหน้าจอใหม่ · หน้าจอเดิมถูกออกจากเกมแล้ว','hall')"),
+         "re_password": at(6, "kick('เซิร์ฟเวอร์รีสตาร์ทแล้ว','login')")}
+    r = [case(n, s, u, c, *(rest or [60]), during=D.get(n), cfg=C.get(n)) for n, s, u, c, *rest in CASES]
+    sys.exit(0 if all(r) else 1)

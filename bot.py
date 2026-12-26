@@ -1,0 +1,511 @@
+"""โปรแกรมล่าบอส Elemental Origins รุ่น 1"""
+import json
+import queue
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+from playwright.sync_api import Error as PWError, sync_playwright
+
+import update
+from game import INIT, Game, GameError, Interrupted
+from logic import (BLESSINGS, BOSS_MAPS, BOSS_NAMES, DEFAULT, MAPS, MATERIALS, FarmWatch, Schedule, best_farm, describe,
+                   map_id, missing, needed_bosses, plan_purchase)
+
+HERE = Path(__file__).parent
+VIEW = {"width": 1280, "height": 900}
+
+
+class Control:
+    """สถานะร่วมระหว่างหน้าต่างควบคุมกับบอท"""
+
+    def __init__(self):
+        self.stop = threading.Event()
+        self.paused = threading.Event()
+        self.resume = threading.Event()
+        self.reset_screen = threading.Event()
+        self.lines = queue.Queue()
+        self.status, self.next_boss = "กำลังเปิดเกม", "-"
+        self.new_cfg = None
+
+    def check(self):
+        if self.stop.is_set():
+            raise Interrupted("stop")
+        if self.paused.is_set():
+            raise Interrupted("owner")
+
+    def log(self, text, alert=False):
+        line = f"{datetime.now():%H:%M:%S}  {text}"
+        self.lines.put((line, alert))
+        with open(HERE / "log.txt", "a", encoding="utf8") as f:
+            f.write(line + "\n")
+
+
+class Bot:
+    RETRY = (20, 60, 120, 300)       # วินาทีก่อนโหลดหน้าเกมใหม่แต่ละครั้ง
+    slot_file = HERE / "slot.txt"    # ช่องตัวละครที่เล่นล่าสุด ไม่มีข้อมูลล็อกอิน
+
+    def __init__(self, cfg, ctl, page):
+        self.ctl, self.page = ctl, page
+        self.trouble = self.fails = 0
+        self.cdp = page.context.new_cdp_session(page)
+        self.home = self.window()["bounds"]      # ขนาดหน้าต่างตอนเปิดโปรแกรม
+        self.apply(cfg)
+
+    def window(self):
+        return self.cdp.send("Browser.getWindowForTarget")
+
+    def check(self):
+        self.fix_screen()
+        self.ctl.check()
+
+    def fix_screen(self):
+        """ปุ่มรีหน้าจอ: คืนขนาดหน้าต่างเกมเหมือนตอนเปิดโปรแกรม ใช้ได้แม้บอทพักอยู่"""
+        if not self.ctl.reset_screen.is_set():
+            return
+        self.ctl.reset_screen.clear()
+        try:
+            i = self.window()["windowId"]
+            self.cdp.send("Browser.setWindowBounds", {"windowId": i, "bounds": {"windowState": "normal"}})
+            self.cdp.send("Browser.setWindowBounds", {"windowId": i, "bounds": {k: self.home[k] for k in ("left", "top", "width", "height")}})
+            self.page.set_viewport_size(VIEW)
+            self.page.bring_to_front()
+            self.ctl.log("คืนขนาดหน้าจอเริ่มต้นแล้ว")
+        except PWError as e:
+            self.ctl.log(f"คืนขนาดหน้าจอไม่ได้: {str(e).splitlines()[0][:120]}", True)
+
+    def apply(self, cfg):
+        """เริ่มใช้การตั้งค่า และล้างสิ่งที่จำไว้จากค่าเดิม"""
+        self.cfg = cfg
+        self.game = Game(self.page, self.check, self.ctl.log, cfg["owner_idle_seconds"])
+        self.sched = Schedule(cfg["bosses"])
+        self.watch = FarmWatch(cfg["stuck_seconds"])
+        self.shop_after = self.bless_after = 0
+        self.farm_map, self.mobs = cfg["farm_map"], tuple(cfg["farm_mobs"])
+        self.bag_at, self.told = 0, None
+        self.targets = {}            # แมพ -> เป้าหมาย AUTO ที่ตั้งแล้ว
+
+    # ---------- วงหลัก ----------
+    def run(self):
+        while not self.ctl.stop.is_set():
+            try:
+                self.ctl.check()
+                if self.ctl.new_cfg:
+                    cfg, self.ctl.new_cfg = self.ctl.new_cfg, None
+                    self.apply(cfg)
+                    self.ctl.log("ใช้การตั้งค่าใหม่แล้ว")
+                if self.ensure_ready():
+                    self.tick()
+                    self.fails = 0
+            except Interrupted as e:
+                if str(e) == "stop":
+                    break
+                self.wait_owner()
+            except (GameError, PWError) as e:
+                if self.page.is_closed():
+                    self.ctl.log("หน้าต่างเกมถูกปิด โปรแกรมหยุดแล้ว", True)
+                    break
+                self.recover(e)
+        self.ctl.status = "หยุดแล้ว"
+
+    def wait_owner(self):
+        self.ctl.status = "พัก: เจ้าของใช้จออยู่"
+        self.ctl.log("พักให้เจ้าของใช้จอ")
+        while not self.ctl.stop.is_set():
+            self.fix_screen()
+            if self.ctl.resume.is_set():
+                self.ctl.resume.clear()
+                self.game.forget_owner()
+                break
+            if not self.ctl.paused.is_set():
+                try:
+                    if self.game.snap()["idle"] >= self.cfg["owner_idle_seconds"]:
+                        break
+                except PWError:
+                    if self.page.is_closed():
+                        return
+            self.page.wait_for_timeout(300)
+        self.watch.gold = None
+        if not self.ctl.stop.is_set():
+            self.ctl.log("ทำต่อ")
+
+    def recover(self, err):
+        self.fails += 1
+        self.ctl.log(f"ติดปัญหา: {str(err).splitlines()[0][:160]}")
+        try:
+            self.game.close()
+        except (GameError, PWError, Interrupted):
+            pass
+        if self.fails == 3:
+            self.reload("แก้เองไม่สำเร็จ 3 ครั้ง")
+        elif self.fails >= 5:
+            self.halt("โหลดเกมใหม่แล้วยังไม่หาย")
+
+    def reload(self, why):
+        self.ctl.log(f"{why} โหลดเกมใหม่")
+        try:
+            self.game.load(self.cfg["url"])
+        except PWError:
+            self.ctl.log("เปิดหน้าเกมไม่ได้ จะลองใหม่")
+        except Interrupted:
+            pass                     # วงหลักจะพักให้เจ้าของเอง
+
+    def halt(self, why):
+        name = f"error-{datetime.now():%m%d-%H%M%S}.png"
+        try:
+            self.page.screenshot(path=str(HERE / name))
+        except PWError:
+            name = "-"
+        self.ctl.log(f"พักการทำงาน: {why} (ภาพ {name}) กด 'ให้บอททำต่อ' เมื่อพร้อม", True)
+        self.fails = self.trouble = 0
+        self.ctl.paused.set()
+
+    def ensure_ready(self):
+        s = self.game.snap()
+        if s["replaced"]:
+            self.halt("ไอดีนี้ถูกเปิดจากหน้าจออื่น")
+            return False
+        if s["ready"]:
+            if s["channel"] != self.cfg["channel"]:
+                self.halt(f"อยู่แชแนล {s['channel']} แต่ตั้งไว้ {self.cfg['channel']} ช่วยเปลี่ยนในเกมให้ตรง")
+                return False
+            if s["slot"] and s["slot"] != self.saved_slot():
+                self.slot_file.write_text(s["slot"], encoding="utf8")
+            return True
+        self.reconnect()
+        return False
+
+    def saved_slot(self):
+        return self.slot_file.read_text(encoding="utf8").strip() if self.slot_file.exists() else ""
+
+    def reconnect(self):
+        """พาเข้าเกมใหม่จนกว่าจะเข้าได้ ไม่แตะช่องรหัสผ่าน"""
+        g, tries, told = self.game, 0, set()
+
+        def tell(text, alert=False):
+            if text not in told:
+                told.add(text)
+                self.ctl.log(text, alert)
+
+        self.ctl.status = "กำลังเข้าเกม"
+        tell("ยังไม่อยู่ในเกม กำลังพาเข้า")
+        due = time.time() + self.RETRY[0]
+        while True:
+            self.check()
+            try:
+                s = g.snap()
+                if s["ready"]:
+                    g.pause(3)
+                    self.watch.gold, self.sched.read_at = None, 0
+                    self.ctl.log("เข้าเกมแล้ว")
+                    return
+                if s["replaced"]:
+                    return self.halt("ไอดีนี้ถูกเปิดจากหน้าจออื่น")
+                slot = self.saved_slot()
+                if s["hall"] and slot not in s["hall"]:
+                    tell("เลือกตัวละครแล้วกดเข้าเกมเอง 1 ครั้ง บอทจะจำไว้ใช้รอบหน้า", True)
+                elif s["hall"]:
+                    self.ctl.log("กดเข้าเกมด้วยตัวละครเดิม")
+                    g.enter(slot)
+                    g.wait(lambda s: s["ready"], 60, 0.5)
+                    continue
+                elif s["login"]:
+                    self.ctl.status = "รอให้ล็อกอิน"
+                    tell("อยู่หน้าล็อกอิน ถ้าบอทเข้าให้เองไม่ได้ เจ้าของต้องล็อกอินเอง", True)
+                if time.time() >= due and not s["hall"] and not s["typed"]:
+                    tries += 1
+                    due = time.time() + self.RETRY[min(tries, len(self.RETRY) - 1)]
+                    self.ctl.log(f"โหลดหน้าเกมใหม่ ครั้งที่ {tries}")
+                    g.load(self.cfg["url"])
+            except PWError:
+                if self.page.is_closed():
+                    raise
+                tell("ติดต่อเกมไม่ได้ จะลองใหม่เป็นระยะ", True)
+            self.page.wait_for_timeout(1000)
+
+    def tick(self):
+        now, lead = time.time(), self.cfg["leave_before_seconds"]
+        if now - self.sched.read_at > 300:
+            self.read_board()
+        target = self.sched.due(time.time(), lead)
+        if target:
+            return self.hunt(target)
+        nxt = self.sched.next(time.time())
+        free = nxt[1] - time.time() - lead if nxt else 999
+        if self.need_potions(free):
+            return self.buy_potions()
+        if self.cfg["blessing"] and time.time() >= self.bless_after and free > 150:
+            return self.get_blessing()
+        self.farm()
+
+    def read_board(self):
+        s = self.game.board()
+        self.sched.update(s["board"], time.time())
+        self.game.close()
+        self.show_next()
+        return s
+
+    def show_next(self):
+        n = self.sched.next(time.time())
+        self.ctl.next_boss = f"{BOSS_MAPS[n[0]]} {datetime.fromtimestamp(n[1]):%H:%M:%S}" if n else "-"
+
+    # ---------- ล่าบอส ----------
+    def hunt(self, m):
+        g, name = self.game, BOSS_MAPS[m]
+        self.ctl.status = f"ไปรอ {name}"
+        self.ctl.log(f"ออกไปรอ {name} ที่{MAPS[m]}")
+        try:
+            g.warp(m)
+        except GameError as e:
+            self.sched.skip(m, time.time() + 1500)
+            raise GameError(f"ข้าม {name} รอบนี้: {e}")
+        spawn = self.sched.spawn[m]
+        if spawn - time.time() > 25:
+            g.walk_to(2600, 1500, 350, spawn - 20)
+        self.aim(m)
+        bag = g.bag()
+        s = g.board()
+        self.sched.update(s["board"], time.time())
+        if self.sched.spawn[m] - time.time() > self.cfg["leave_before_seconds"] + 60:
+            g.close()
+            self.ctl.log(f"{name} ถูกตีไปก่อนแล้ว")
+            return
+        self.ctl.status = f"รอ {name} เกิด"
+        limit = max(10, self.sched.spawn[m] - time.time() + 45)
+        if not g.wait(lambda s: "ACTIVE" in s["board"].get(m, ""), limit, 0.1):
+            g.close()
+            self.sched.read_at = 0
+            self.sched.skip(m, time.time() + 60)
+            self.ctl.log(f"{name} ยังไม่เกิดตามเวลา")
+            return
+        g.pause(0.4)
+        g.click(f'[data-boss-route="{m}"]')
+        self.ctl.status = f"ตี {name}"
+        won = self.fight(m)
+        g.pause(5)                       # รอเก็บของ
+        after = g.bag()
+        loot = [f"{k} +{n - bag.get(k, 0)}" for k, n in after.items()
+                if n > bag.get(k, 0) and ("Chest" in k or "Sigil" in k or "Scale" in k)]
+        result = {True: "ได้ MVP", False: "ไม่ได้ MVP", None: "ตีไม่จบในเวลา"}[won]
+        self.ctl.log(f"{name}: {result}" + (" · ได้ " + ", ".join(loot) if loot else ""))
+        if won is None:
+            self.sched.skip(m, time.time() + 300)
+        self.bag_at = 0                  # ให้คิดของที่ขาดใหม่
+        self.read_board()
+        self.watch.gold = None
+
+    def aim(self, m, mobs=()):
+        """ตั้งเป้าหมาย AUTO ครั้งเดียวต่อแมพ ถ้าตั้งไม่ได้ยังเล่นต่อ"""
+        if m in self.targets and mobs in ((), self.targets[m]):
+            return
+        try:
+            self.game.set_targets(BOSS_NAMES[m], mobs)
+        except (GameError, PWError) as e:
+            self.ctl.log(f"ตั้งเป้าหมาย AUTO ที่{MAPS[m]}ไม่ได้ ให้ตั้งเองในเกม ({str(e).splitlines()[0][:80]})", True)
+        self.targets[m] = mobs
+
+    def fight(self, m, limit=120):
+        """คืน True ได้ MVP, False บอสตายแต่ไม่ได้, None หมดเวลา"""
+        g, start, pressed = self.game, time.time(), time.time()
+        while time.time() - start < limit:
+            s = g.snap()
+            if s["dead"]:
+                g.pause(0.5)
+                return g.snap()["iWon"]
+            if map_id(s["map"]) != m:
+                self.ctl.log("ตายระหว่างตีบอส กลับเข้าไปใหม่")
+                g.warp(m)
+                pressed = 0
+            if time.time() - pressed > 20:
+                b = g.board()["board"].get(m, "")
+                if "ACTIVE" not in b:
+                    g.close()
+                    return False
+                g.click(f'[data-boss-route="{m}"]')
+                pressed = time.time()
+            elif time.time() - pressed > 12 and not s["auto"] and not s["modal"]:
+                g.set_auto(True)
+            g.pause(0.2)
+        return None
+
+    # ---------- ฟาร์ม ----------
+    def plan_farm(self):
+        """โหมดวัตถุดิบ: เทียบกระเป๋ากับสูตร แล้วเลือกแมพ มอน และบอสที่ควรไปก่อน"""
+        if self.cfg["farm_mode"] != "material" or time.time() - self.bag_at < 600:
+            return
+        short = missing(self.cfg["craft"], self.game.bag())
+        self.bag_at = time.time()
+        plan, need = best_farm(short, self.cfg["max_mob_level"]), needed_bosses(short)
+        self.farm_map, self.mobs = (plan[0], (plan[1],)) if plan else (self.cfg["farm_map"], tuple(self.cfg["farm_mobs"]))
+        self.sched.order = sorted(self.cfg["bosses"], key=lambda m: m not in need)
+        self.watch.gold = None
+        if short == self.told:
+            return
+        self.told = short
+        if not short:
+            return self.ctl.log("วัตถุดิบครบแล้ว ไปหลอมได้เลย ระหว่างนี้บอทฟาร์มทองต่อ", True)
+        self.ctl.log("ยังขาด " + describe(short))
+        self.ctl.log(f"ฟาร์ม {MATERIALS[plan[2]]['name']} จาก {plan[1]} ที่{MAPS[self.farm_map]}" if plan
+                     else "ของที่เหลือไม่มีมอนที่ฟาร์มได้ตามเลเวลที่ตั้ง จึงฟาร์มทองระหว่างรอบ")
+        skipped = [BOSS_MAPS[m] for m in BOSS_MAPS if m in need and m not in self.cfg["bosses"]]
+        if skipped:
+            self.ctl.log(f"ต้องใช้ของจาก {', '.join(skipped)} แต่ยังไม่ได้ติ๊กบอสนี้ในหน้าตั้งค่า", True)
+        manual = {m: n for m, n in short.items() if not MATERIALS[m]["sources"]}
+        if manual:
+            self.ctl.log("ไม่มีข้อมูลแหล่งดรอป ต้องหาเอง: " + describe(manual), True)
+
+    def farm(self):
+        g = self.game
+        g.wake()
+        g.close()
+        self.plan_farm()
+        m = self.farm_map
+        if map_id(g.snap()["map"]) != m:
+            self.ctl.log(f"กลับไปฟาร์มที่{MAPS[m]}")
+            g.warp(m)
+            self.watch.gold = None
+        self.aim(m, self.mobs)
+        g.set_auto(True)
+        self.ctl.status = f"ฟาร์มที่{MAPS[m]}"
+        self.show_next()
+        s = g.snap()
+        why = self.watch.feed(time.time(), s["gold"] or 0, s["pos"])
+        if why:
+            self.unstick(why)
+        elif self.watch.healthy:
+            self.trouble = 0
+        g.pause(3)
+
+    def unstick(self, why):
+        self.trouble += 1
+        g = self.game
+        self.watch.gold = None
+        if self.trouble == 1:
+            self.ctl.log(f"ไม่ได้ฟาร์มจริง ({why}) เปิด AUTO ใหม่")
+            g.set_auto(False)
+            g.pause(1)
+            g.set_auto(True)
+        elif self.trouble == 2:
+            self.ctl.log(f"ยังไม่หาย ({why}) วาร์ปกลับจุดฟาร์มใหม่")
+            g.warp(self.cfg["potions"]["town"])
+            g.warp(self.farm_map)
+        elif self.trouble == 3:
+            self.reload(f"ยังไม่ได้ฟาร์ม ({why})")
+        else:
+            self.halt(f"ฟาร์มไม่ได้ ({why})")
+
+    # ---------- ยา ----------
+    def need_potions(self, free):
+        p, s = self.cfg["potions"], self.game.snap()
+        if not p["auto_buy"] or time.time() < self.shop_after:
+            return False
+        have = [x for x in (s["hpPotions"], s["mpPotions"]) if x is not None]
+        if not have:
+            return False
+        return min(have) == 0 or (min(have) < p["minimum"] and free > 120)
+
+    def buy_potions(self):
+        g, p = self.game, self.cfg["potions"]
+        self.shop_after = time.time() + 1200     # กันวนกลับมาซื้อถี่เกินไป
+        self.ctl.status = "ไปซื้อยา"
+        self.ctl.log("ยาใกล้หมด ไปซื้อยา")
+        g.warp(p["town"])
+        g.open_shop()
+        left = p["max_gold_per_trip"]
+        for item, key, label in ((p["hp_item"], "hpPotions", "ยาเลือด"), (p["mp_item"], "mpPotions", "ยามานา")):
+            s = g.snap()
+            if (s[key] or 0) >= p["minimum"]:
+                continue
+            price = g.potion_price(item)
+            n = plan_purchase(s[key] or 0, p["minimum"], p["amount"], price, s["gold"], p["keep_gold"], left)
+            if n:
+                g.buy_potion(item, n, key)
+                left -= n * price
+                self.ctl.log(f"ซื้อ{label} {n} ขวด {n * price:,} G")
+            else:
+                self.ctl.log(f"ไม่ได้ซื้อ{label} เพราะทองไม่พอหรือเกินเพดานที่ตั้งไว้", True)
+        g.close()
+
+
+    # ---------- บัฟเมือง ----------
+    def get_blessing(self):
+        """รับพรเมื่อของเดิมหมดเท่านั้น จึงไม่ทับพรที่ยังเหลือเวลา"""
+        g, town = self.game, self.cfg["blessing"]
+        what, price = BLESSINGS[town]
+        self.bless_after = time.time() + 600     # ถ้าไม่สำเร็จให้เว้นก่อนลองใหม่
+        self.ctl.status = "ไปรับบัฟเมือง"
+        g.warp(town)
+        g.open_blessing()
+        left = g.blessing_left()
+        if left > 0:
+            self.ctl.log(f"ยังมีพรเมืองเหลือ {left // 60} นาที รอหมดก่อนค่อยรับใหม่")
+            self.bless_after = time.time() + left + 5
+        elif (g.snap()["gold"] or 0) - price < self.cfg["potions"]["keep_gold"]:
+            self.ctl.log(f"ไม่ได้รับบัฟ {what} เพราะทองจะเหลือต่ำกว่าที่ตั้งไว้", True)
+            self.bless_after = time.time() + 1800
+        else:
+            g.buy_blessing()
+            self.bless_after = time.time() + 1800
+            self.ctl.log(f"รับบัฟ {what} จาก{MAPS[town]} {price:,} G")
+        g.close()
+
+
+def work(cfg, ctl):
+    try:
+        with sync_playwright() as p:
+            ctx = p.chromium.launch_persistent_context(
+                str(HERE / "profile"), channel="chrome", headless=False,
+                viewport=VIEW,
+                args=["--disable-background-timer-throttling", "--disable-renderer-backgrounding",
+                      "--disable-backgrounding-occluded-windows"])
+            ctx.add_init_script(INIT)
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            try:
+                page.goto(cfg["url"], wait_until="domcontentloaded")
+            except PWError:
+                ctl.log("เปิดหน้าเกมไม่ได้ จะลองใหม่เป็นระยะ", True)
+            Bot(cfg, ctl, page).run()
+            ctx.close()
+    except Exception as e:
+        ctl.log(f"โปรแกรมหยุด: {str(e).splitlines()[0][:200] if str(e) else type(e).__name__}", True)
+        ctl.status = "หยุดแล้ว"
+
+
+def watch_updates(ctl, every=1800):
+    """บอกในหน้าต่างควบคุมเมื่อมีรุ่นใหม่ระหว่างที่เปิดอยู่"""
+    seen = update.current()["version"]
+    while not ctl.stop.wait(every):
+        try:
+            new = update.latest()["version"]
+            if update.number(new) > update.number(seen):
+                seen = new
+                ctl.log(f"มีรุ่นใหม่ {new} ปิดแล้วเปิดโปรแกรมใหม่เพื่ออัปเดต", True)
+        except Exception:
+            pass                     # เน็ตหลุดหรืออ่านไม่ได้ ค่อยเช็กรอบหน้า
+
+
+def main():
+    from ui import Panel
+    path = HERE / "config.json"
+    try:
+        cfg = json.loads(path.read_text(encoding="utf8"))
+    except (OSError, ValueError):
+        cfg = {}
+    cfg = {**DEFAULT, **cfg, "potions": {**DEFAULT["potions"], **cfg.get("potions", {})}}
+    ctl = Control()
+
+    def start(c):
+        ctl.status = "กำลังเปิดเกม"
+        t = threading.Thread(target=work, args=(c, ctl), daemon=True)
+        t.start()
+        return t
+
+    threading.Thread(target=watch_updates, args=(ctl,), daemon=True).start()
+    panel = Panel(cfg, ctl, start, path)
+    panel.root.title(f"บอทล่าบอส Elemental Origins v{update.current()['version']}")
+    panel.root.mainloop()
+
+
+if __name__ == "__main__":
+    main()

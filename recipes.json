@@ -1,0 +1,5617 @@
+{
+"lines": {
+"weapon": {
+"th": "อาวุธทุกชนิด",
+"recipes": [
+{
+"id": "ancient_rune_blade",
+"name": "ดาบอักขระโบราณ",
+"piece": "weapon",
+"level": 70,
+"base": "อาวุธ Mythic ชนิดเดียวกัน",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "ancient_rune_katana",
+"name": "คาตานะคู่อักขระโบราณ",
+"piece": "weapon",
+"level": 70,
+"base": "อาวุธ Mythic ชนิดเดียวกัน",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "ancient_rune_axe",
+"name": "ขวานอักขระโบราณ",
+"piece": "weapon",
+"level": 70,
+"base": "อาวุธ Mythic ชนิดเดียวกัน",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "ancient_rune_spear",
+"name": "หอกอักขระโบราณ",
+"piece": "weapon",
+"level": 70,
+"base": "อาวุธ Mythic ชนิดเดียวกัน",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "ancient_rune_staff",
+"name": "คทาอักขระโบราณ",
+"piece": "weapon",
+"level": 70,
+"base": "อาวุธ Mythic ชนิดเดียวกัน",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "ancient_rune_bow",
+"name": "ธนูอักขระโบราณ",
+"piece": "weapon",
+"level": 70,
+"base": "อาวุธ Mythic ชนิดเดียวกัน",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "ancient_rune_rifle",
+"name": "ไรเฟิลอักขระโบราณ",
+"piece": "weapon",
+"level": 70,
+"base": "อาวุธ Mythic ชนิดเดียวกัน",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "divine_wing_blade",
+"name": "ดาบปีกเทพ",
+"piece": "weapon",
+"level": 80,
+"base": "ดาบอักขระโบราณ",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "divine_wing_katana",
+"name": "คาตานะคู่ปีกเทพ",
+"piece": "weapon",
+"level": 80,
+"base": "คาตานะคู่อักขระโบราณ",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "divine_wing_axe",
+"name": "ขวานปีกเทพ",
+"piece": "weapon",
+"level": 80,
+"base": "ขวานอักขระโบราณ",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "divine_wing_spear",
+"name": "หอกปีกเทพ",
+"piece": "weapon",
+"level": 80,
+"base": "หอกอักขระโบราณ",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "divine_wing_staff",
+"name": "คทาปีกเทพ",
+"piece": "weapon",
+"level": 80,
+"base": "คทาอักขระโบราณ",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "divine_wing_bow",
+"name": "ธนูปีกเทพ",
+"piece": "weapon",
+"level": 80,
+"base": "ธนูอักขระโบราณ",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "divine_wing_rifle",
+"name": "ไรเฟิลปีกเทพ",
+"piece": "weapon",
+"level": 80,
+"base": "ไรเฟิลอักขระโบราณ",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "eternal_star_blade",
+"name": "ดาบดารานิรันดร์",
+"piece": "weapon",
+"level": 90,
+"base": "ดาบปีกเทพ",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "eternal_star_katana",
+"name": "คาตานะคู่ดารานิรันดร์",
+"piece": "weapon",
+"level": 90,
+"base": "คาตานะคู่ปีกเทพ",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "eternal_star_axe",
+"name": "ขวานดารานิรันดร์",
+"piece": "weapon",
+"level": 90,
+"base": "ขวานปีกเทพ",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "eternal_star_spear",
+"name": "หอกดารานิรันดร์",
+"piece": "weapon",
+"level": 90,
+"base": "หอกปีกเทพ",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "eternal_star_staff",
+"name": "คทาดารานิรันดร์",
+"piece": "weapon",
+"level": 90,
+"base": "คทาปีกเทพ",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "eternal_star_bow",
+"name": "ธนูดารานิรันดร์",
+"piece": "weapon",
+"level": 90,
+"base": "ธนูปีกเทพ",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "eternal_star_rifle",
+"name": "ไรเฟิลดารานิรันดร์",
+"piece": "weapon",
+"level": 90,
+"base": "ไรเฟิลปีกเทพ",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "primordial_origin_blade",
+"name": "ดาบกำเนิดธาตุ",
+"piece": "weapon",
+"level": 100,
+"base": "ดาบดารานิรันดร์",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+},
+{
+"id": "primordial_origin_katana",
+"name": "คาตานะคู่กำเนิดธาตุ",
+"piece": "weapon",
+"level": 100,
+"base": "คาตานะคู่ดารานิรันดร์",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+},
+{
+"id": "primordial_origin_axe",
+"name": "ขวานกำเนิดธาตุ",
+"piece": "weapon",
+"level": 100,
+"base": "ขวานดารานิรันดร์",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+},
+{
+"id": "primordial_origin_spear",
+"name": "หอกกำเนิดธาตุ",
+"piece": "weapon",
+"level": 100,
+"base": "หอกดารานิรันดร์",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+},
+{
+"id": "primordial_origin_staff",
+"name": "คทากำเนิดธาตุ",
+"piece": "weapon",
+"level": 100,
+"base": "คทาดารานิรันดร์",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+},
+{
+"id": "primordial_origin_bow",
+"name": "ธนูกำเนิดธาตุ",
+"piece": "weapon",
+"level": 100,
+"base": "ธนูดารานิรันดร์",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+},
+{
+"id": "primordial_origin_rifle",
+"name": "ไรเฟิลกำเนิดธาตุ",
+"piece": "weapon",
+"level": 100,
+"base": "ไรเฟิลดารานิรันดร์",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+},
+{
+"id": "ancient_rune_knuckles",
+"name": "สนับมืออักขระโบราณ",
+"piece": "weapon",
+"level": 70,
+"base": "อาวุธ Mythic ชนิดเดียวกัน",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "divine_wing_knuckles",
+"name": "สนับมือปีกเทพ",
+"piece": "weapon",
+"level": 80,
+"base": "สนับมืออักขระโบราณ",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "eternal_star_knuckles",
+"name": "สนับมือดารานิรันดร์",
+"piece": "weapon",
+"level": 90,
+"base": "สนับมือปีกเทพ",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "primordial_origin_knuckles",
+"name": "สนับมือกำเนิดธาตุ",
+"piece": "weapon",
+"level": 100,
+"base": "สนับมือดารานิรันดร์",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+},
+{
+"id": "ancient_rune_scepter",
+"name": "คทาพรอักขระโบราณ",
+"piece": "weapon",
+"level": 70,
+"base": "อาวุธ Mythic ชนิดเดียวกัน",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "divine_wing_scepter",
+"name": "คทาพรปีกเทพ",
+"piece": "weapon",
+"level": 80,
+"base": "คทาพรอักขระโบราณ",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "eternal_star_scepter",
+"name": "คทาพรดารานิรันดร์",
+"piece": "weapon",
+"level": 90,
+"base": "คทาพรปีกเทพ",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "primordial_origin_scepter",
+"name": "คทาพรกำเนิดธาตุ",
+"piece": "weapon",
+"level": 100,
+"base": "คทาพรดารานิรันดร์",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+},
+{
+"id": "ancient_rune_bomb",
+"name": "ระเบิดอักขระโบราณ",
+"piece": "weapon",
+"level": 70,
+"base": "อาวุธ Mythic ชนิดเดียวกัน",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "divine_wing_bomb",
+"name": "ระเบิดปีกเทพ",
+"piece": "weapon",
+"level": 80,
+"base": "ระเบิดอักขระโบราณ",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "eternal_star_bomb",
+"name": "ระเบิดดารานิรันดร์",
+"piece": "weapon",
+"level": 90,
+"base": "ระเบิดปีกเทพ",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "primordial_origin_bomb",
+"name": "ระเบิดกำเนิดธาตุ",
+"piece": "weapon",
+"level": 100,
+"base": "ระเบิดดารานิรันดร์",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+}
+]
+},
+"guardian": {
+"th": "ผู้พิทักษ์",
+"recipes": [
+{
+"id": "guardian_mythic_armor",
+"name": "Crimson Dragonscale Armor",
+"piece": "armor",
+"level": 60,
+"base": "Sunforged Paladin Armor",
+"gold": 900000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "guardian_mythic_helmet",
+"name": "Crimson Dragonscale Helm",
+"piece": "helmet",
+"level": 60,
+"base": "Sunforged Paladin Helm",
+"gold": 378000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "guardian_mythic_ring",
+"name": "Crimson Dragonscale Signet",
+"piece": "ring",
+"level": 60,
+"base": "Sunforged Paladin Signet",
+"gold": 315000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 1
+}
+},
+{
+"id": "guardian_mythic_necklace",
+"name": "Crimson Dragonscale Pendant",
+"piece": "necklace",
+"level": 60,
+"base": "Sunforged Paladin Pendant",
+"gold": 360000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 1
+}
+},
+{
+"id": "guardian_mythic_boots",
+"name": "Crimson Dragonscale Greaves",
+"piece": "boots",
+"level": 60,
+"base": "Sunforged Paladin Greaves",
+"gold": 450000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "guardian_mythic_gloves",
+"name": "Crimson Dragonscale Gauntlets",
+"piece": "gloves",
+"level": 60,
+"base": "Sunforged Paladin Gauntlets",
+"gold": 405000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "guardian_mythic_shield",
+"name": "Crimson Dragonscale Shield",
+"piece": "shield",
+"level": 60,
+"base": "Sunforged Paladin Shield",
+"gold": 720000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_shield": 1
+}
+},
+{
+"id": "guardian_ancient_armor",
+"name": "Runestone Colossus Armor",
+"piece": "armor",
+"level": 70,
+"base": "Crimson Dragonscale Armor",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 10,
+"wraith_soul_wisp": 4,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "guardian_ancient_helmet",
+"name": "Runestone Colossus Helm",
+"piece": "helmet",
+"level": 70,
+"base": "Crimson Dragonscale Helm",
+"gold": 756000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "guardian_ancient_ring",
+"name": "Runestone Colossus Signet",
+"piece": "ring",
+"level": 70,
+"base": "Crimson Dragonscale Signet",
+"gold": 630000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 1,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 2
+}
+},
+{
+"id": "guardian_ancient_necklace",
+"name": "Runestone Colossus Pendant",
+"piece": "necklace",
+"level": 70,
+"base": "Crimson Dragonscale Pendant",
+"gold": 720000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 2
+}
+},
+{
+"id": "guardian_ancient_boots",
+"name": "Runestone Colossus Greaves",
+"piece": "boots",
+"level": 70,
+"base": "Crimson Dragonscale Greaves",
+"gold": 900000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "guardian_ancient_gloves",
+"name": "Runestone Colossus Gauntlets",
+"piece": "gloves",
+"level": 70,
+"base": "Crimson Dragonscale Gauntlets",
+"gold": 810000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "guardian_ancient_shield",
+"name": "Runestone Colossus Shield",
+"piece": "shield",
+"level": 70,
+"base": "Crimson Dragonscale Shield",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 8,
+"wraith_soul_wisp": 3,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_shield": 2
+}
+},
+{
+"id": "guardian_divine_armor",
+"name": "Seraph Aegis Armor",
+"piece": "armor",
+"level": 80,
+"base": "Runestone Colossus Armor",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 15,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 6,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "guardian_divine_helmet",
+"name": "Seraph Aegis Helm",
+"piece": "helmet",
+"level": 80,
+"base": "Runestone Colossus Helm",
+"gold": 1512000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "guardian_divine_ring",
+"name": "Seraph Aegis Signet",
+"piece": "ring",
+"level": 80,
+"base": "Runestone Colossus Signet",
+"gold": 1260000,
+"items": {
+"nocturne_mist_crystal": 5,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 3
+}
+},
+{
+"id": "guardian_divine_necklace",
+"name": "Seraph Aegis Pendant",
+"piece": "necklace",
+"level": 80,
+"base": "Runestone Colossus Pendant",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 3
+}
+},
+{
+"id": "guardian_divine_boots",
+"name": "Seraph Aegis Greaves",
+"piece": "boots",
+"level": 80,
+"base": "Runestone Colossus Greaves",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "guardian_divine_gloves",
+"name": "Seraph Aegis Gauntlets",
+"piece": "gloves",
+"level": 80,
+"base": "Runestone Colossus Gauntlets",
+"gold": 1620000,
+"items": {
+"nocturne_mist_crystal": 7,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "guardian_divine_shield",
+"name": "Seraph Aegis Shield",
+"piece": "shield",
+"level": 80,
+"base": "Runestone Colossus Shield",
+"gold": 2880000,
+"items": {
+"nocturne_mist_crystal": 12,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 5,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_shield": 3
+}
+},
+{
+"id": "guardian_eternal_armor",
+"name": "Astral Chronoguard Armor",
+"piece": "armor",
+"level": 90,
+"base": "Seraph Aegis Armor",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 30,
+"bloodfire_ember": 10,
+"dread_knight_crest": 1,
+"moonwater_pearl": 8,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "guardian_eternal_helmet",
+"name": "Astral Chronoguard Helm",
+"piece": "helmet",
+"level": 90,
+"base": "Seraph Aegis Helm",
+"gold": 3024000,
+"items": {
+"gravebone_shard": 13,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "guardian_eternal_ring",
+"name": "Astral Chronoguard Signet",
+"piece": "ring",
+"level": 90,
+"base": "Seraph Aegis Signet",
+"gold": 2520000,
+"items": {
+"gravebone_shard": 11,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 4
+}
+},
+{
+"id": "guardian_eternal_necklace",
+"name": "Astral Chronoguard Pendant",
+"piece": "necklace",
+"level": 90,
+"base": "Seraph Aegis Pendant",
+"gold": 2880000,
+"items": {
+"gravebone_shard": 12,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 4
+}
+},
+{
+"id": "guardian_eternal_boots",
+"name": "Astral Chronoguard Greaves",
+"piece": "boots",
+"level": 90,
+"base": "Seraph Aegis Greaves",
+"gold": 3600000,
+"items": {
+"gravebone_shard": 15,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "guardian_eternal_gloves",
+"name": "Astral Chronoguard Gauntlets",
+"piece": "gloves",
+"level": 90,
+"base": "Seraph Aegis Gauntlets",
+"gold": 3240000,
+"items": {
+"gravebone_shard": 14,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "guardian_eternal_shield",
+"name": "Astral Chronoguard Shield",
+"piece": "shield",
+"level": 90,
+"base": "Seraph Aegis Shield",
+"gold": 5760000,
+"items": {
+"gravebone_shard": 24,
+"bloodfire_ember": 8,
+"dread_knight_crest": 1,
+"moonwater_pearl": 6,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_shield": 4
+}
+},
+{
+"id": "guardian_primordial_armor",
+"name": "Primordial Origin Armor",
+"piece": "armor",
+"level": 100,
+"base": "Astral Chronoguard Armor",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 30,
+"prismatic_ore_cluster": 30,
+"royal_seal_shard": 10,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "guardian_primordial_helmet",
+"name": "Primordial Origin Helm",
+"piece": "helmet",
+"level": 100,
+"base": "Astral Chronoguard Helm",
+"gold": 6300000,
+"items": {
+"moonwater_pearl": 13,
+"prismatic_ore_cluster": 13,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "guardian_primordial_ring",
+"name": "Primordial Origin Signet",
+"piece": "ring",
+"level": 100,
+"base": "Astral Chronoguard Signet",
+"gold": 5250000,
+"items": {
+"moonwater_pearl": 11,
+"prismatic_ore_cluster": 11,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_ring": 5
+}
+},
+{
+"id": "guardian_primordial_necklace",
+"name": "Primordial Origin Pendant",
+"piece": "necklace",
+"level": 100,
+"base": "Astral Chronoguard Pendant",
+"gold": 6000000,
+"items": {
+"moonwater_pearl": 12,
+"prismatic_ore_cluster": 12,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_necklace": 5
+}
+},
+{
+"id": "guardian_primordial_boots",
+"name": "Primordial Origin Greaves",
+"piece": "boots",
+"level": 100,
+"base": "Astral Chronoguard Greaves",
+"gold": 7500000,
+"items": {
+"moonwater_pearl": 15,
+"prismatic_ore_cluster": 15,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "guardian_primordial_gloves",
+"name": "Primordial Origin Gauntlets",
+"piece": "gloves",
+"level": 100,
+"base": "Astral Chronoguard Gauntlets",
+"gold": 6750000,
+"items": {
+"moonwater_pearl": 14,
+"prismatic_ore_cluster": 14,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "guardian_primordial_shield",
+"name": "Primordial Origin Shield",
+"piece": "shield",
+"level": 100,
+"base": "Astral Chronoguard Shield",
+"gold": 12000000,
+"items": {
+"moonwater_pearl": 24,
+"prismatic_ore_cluster": 24,
+"royal_seal_shard": 8,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_shield": 5
+}
+}
+]
+},
+"arcanist": {
+"th": "สายเวท",
+"recipes": [
+{
+"id": "arcanist_mythic_armor",
+"name": "Emberflame Archmage Robe",
+"piece": "armor",
+"level": 60,
+"base": "Solar Magus Robe",
+"gold": 900000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "arcanist_mythic_helmet",
+"name": "Emberflame Archmage Circlet",
+"piece": "helmet",
+"level": 60,
+"base": "Solar Magus Circlet",
+"gold": 378000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "arcanist_mythic_ring",
+"name": "Emberflame Archmage Ring",
+"piece": "ring",
+"level": 60,
+"base": "Solar Magus Ring",
+"gold": 315000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 1
+}
+},
+{
+"id": "arcanist_mythic_necklace",
+"name": "Emberflame Archmage Amulet",
+"piece": "necklace",
+"level": 60,
+"base": "Solar Magus Amulet",
+"gold": 360000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 1
+}
+},
+{
+"id": "arcanist_mythic_boots",
+"name": "Emberflame Archmage Boots",
+"piece": "boots",
+"level": 60,
+"base": "Solar Magus Boots",
+"gold": 450000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "arcanist_mythic_gloves",
+"name": "Emberflame Archmage Gloves",
+"piece": "gloves",
+"level": 60,
+"base": "Solar Magus Gloves",
+"gold": 405000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "arcanist_ancient_armor",
+"name": "Runic Sage Robe",
+"piece": "armor",
+"level": 70,
+"base": "Emberflame Archmage Robe",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 10,
+"wraith_soul_wisp": 4,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "arcanist_ancient_helmet",
+"name": "Runic Sage Circlet",
+"piece": "helmet",
+"level": 70,
+"base": "Emberflame Archmage Circlet",
+"gold": 756000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "arcanist_ancient_ring",
+"name": "Runic Sage Ring",
+"piece": "ring",
+"level": 70,
+"base": "Emberflame Archmage Ring",
+"gold": 630000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 1,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 2
+}
+},
+{
+"id": "arcanist_ancient_necklace",
+"name": "Runic Sage Amulet",
+"piece": "necklace",
+"level": 70,
+"base": "Emberflame Archmage Amulet",
+"gold": 720000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 2
+}
+},
+{
+"id": "arcanist_ancient_boots",
+"name": "Runic Sage Boots",
+"piece": "boots",
+"level": 70,
+"base": "Emberflame Archmage Boots",
+"gold": 900000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "arcanist_ancient_gloves",
+"name": "Runic Sage Gloves",
+"piece": "gloves",
+"level": 70,
+"base": "Emberflame Archmage Gloves",
+"gold": 810000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "arcanist_divine_armor",
+"name": "Seraphic Oracle Robe",
+"piece": "armor",
+"level": 80,
+"base": "Runic Sage Robe",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 15,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 6,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "arcanist_divine_helmet",
+"name": "Seraphic Oracle Circlet",
+"piece": "helmet",
+"level": 80,
+"base": "Runic Sage Circlet",
+"gold": 1512000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "arcanist_divine_ring",
+"name": "Seraphic Oracle Ring",
+"piece": "ring",
+"level": 80,
+"base": "Runic Sage Ring",
+"gold": 1260000,
+"items": {
+"nocturne_mist_crystal": 5,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 3
+}
+},
+{
+"id": "arcanist_divine_necklace",
+"name": "Seraphic Oracle Amulet",
+"piece": "necklace",
+"level": 80,
+"base": "Runic Sage Amulet",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 3
+}
+},
+{
+"id": "arcanist_divine_boots",
+"name": "Seraphic Oracle Boots",
+"piece": "boots",
+"level": 80,
+"base": "Runic Sage Boots",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "arcanist_divine_gloves",
+"name": "Seraphic Oracle Gloves",
+"piece": "gloves",
+"level": 80,
+"base": "Runic Sage Gloves",
+"gold": 1620000,
+"items": {
+"nocturne_mist_crystal": 7,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "arcanist_eternal_armor",
+"name": "Starweaver Robe",
+"piece": "armor",
+"level": 90,
+"base": "Seraphic Oracle Robe",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 30,
+"bloodfire_ember": 10,
+"dread_knight_crest": 1,
+"moonwater_pearl": 8,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "arcanist_eternal_helmet",
+"name": "Starweaver Circlet",
+"piece": "helmet",
+"level": 90,
+"base": "Seraphic Oracle Circlet",
+"gold": 3024000,
+"items": {
+"gravebone_shard": 13,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "arcanist_eternal_ring",
+"name": "Starweaver Ring",
+"piece": "ring",
+"level": 90,
+"base": "Seraphic Oracle Ring",
+"gold": 2520000,
+"items": {
+"gravebone_shard": 11,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 4
+}
+},
+{
+"id": "arcanist_eternal_necklace",
+"name": "Starweaver Amulet",
+"piece": "necklace",
+"level": 90,
+"base": "Seraphic Oracle Amulet",
+"gold": 2880000,
+"items": {
+"gravebone_shard": 12,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 4
+}
+},
+{
+"id": "arcanist_eternal_boots",
+"name": "Starweaver Boots",
+"piece": "boots",
+"level": 90,
+"base": "Seraphic Oracle Boots",
+"gold": 3600000,
+"items": {
+"gravebone_shard": 15,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "arcanist_eternal_gloves",
+"name": "Starweaver Gloves",
+"piece": "gloves",
+"level": 90,
+"base": "Seraphic Oracle Gloves",
+"gold": 3240000,
+"items": {
+"gravebone_shard": 14,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "arcanist_primordial_armor",
+"name": "Primordial Elementalist Robe",
+"piece": "armor",
+"level": 100,
+"base": "Starweaver Robe",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 30,
+"prismatic_ore_cluster": 30,
+"royal_seal_shard": 10,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "arcanist_primordial_helmet",
+"name": "Primordial Elementalist Circlet",
+"piece": "helmet",
+"level": 100,
+"base": "Starweaver Circlet",
+"gold": 6300000,
+"items": {
+"moonwater_pearl": 13,
+"prismatic_ore_cluster": 13,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "arcanist_primordial_ring",
+"name": "Primordial Elementalist Ring",
+"piece": "ring",
+"level": 100,
+"base": "Starweaver Ring",
+"gold": 5250000,
+"items": {
+"moonwater_pearl": 11,
+"prismatic_ore_cluster": 11,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_ring": 5
+}
+},
+{
+"id": "arcanist_primordial_necklace",
+"name": "Primordial Elementalist Amulet",
+"piece": "necklace",
+"level": 100,
+"base": "Starweaver Amulet",
+"gold": 6000000,
+"items": {
+"moonwater_pearl": 12,
+"prismatic_ore_cluster": 12,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_necklace": 5
+}
+},
+{
+"id": "arcanist_primordial_boots",
+"name": "Primordial Elementalist Boots",
+"piece": "boots",
+"level": 100,
+"base": "Starweaver Boots",
+"gold": 7500000,
+"items": {
+"moonwater_pearl": 15,
+"prismatic_ore_cluster": 15,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "arcanist_primordial_gloves",
+"name": "Primordial Elementalist Gloves",
+"piece": "gloves",
+"level": 100,
+"base": "Starweaver Gloves",
+"gold": 6750000,
+"items": {
+"moonwater_pearl": 14,
+"prismatic_ore_cluster": 14,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+}
+]
+},
+"warlord": {
+"th": "วอร์ลอร์ด",
+"recipes": [
+{
+"id": "warlord_mythic_ring",
+"name": "Infernal Berserker Seal",
+"piece": "ring",
+"level": 60,
+"base": "Goldmane Champion Seal",
+"gold": 315000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 1
+}
+},
+{
+"id": "warlord_mythic_necklace",
+"name": "Infernal Berserker Medal",
+"piece": "necklace",
+"level": 60,
+"base": "Goldmane Champion Medal",
+"gold": 360000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 1
+}
+},
+{
+"id": "warlord_mythic_boots",
+"name": "Infernal Berserker Warboots",
+"piece": "boots",
+"level": 60,
+"base": "Goldmane Champion Warboots",
+"gold": 450000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "warlord_mythic_gloves",
+"name": "Infernal Berserker Fists",
+"piece": "gloves",
+"level": 60,
+"base": "Goldmane Champion Fists",
+"gold": 405000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "warlord_mythic_armor",
+"name": "Infernal Berserker Warplate",
+"piece": "armor",
+"level": 60,
+"base": "Goldmane Champion Warplate",
+"gold": 900000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "warlord_mythic_helmet",
+"name": "Infernal Berserker Warhelm",
+"piece": "helmet",
+"level": 60,
+"base": "Goldmane Champion Warhelm",
+"gold": 378000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "warlord_ancient_ring",
+"name": "Titanforge Warlord Seal",
+"piece": "ring",
+"level": 70,
+"base": "Infernal Berserker Seal",
+"gold": 630000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 1,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 2
+}
+},
+{
+"id": "warlord_ancient_necklace",
+"name": "Titanforge Warlord Medal",
+"piece": "necklace",
+"level": 70,
+"base": "Infernal Berserker Medal",
+"gold": 720000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 2
+}
+},
+{
+"id": "warlord_ancient_boots",
+"name": "Titanforge Warlord Warboots",
+"piece": "boots",
+"level": 70,
+"base": "Infernal Berserker Warboots",
+"gold": 900000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "warlord_ancient_gloves",
+"name": "Titanforge Warlord Fists",
+"piece": "gloves",
+"level": 70,
+"base": "Infernal Berserker Fists",
+"gold": 810000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "warlord_ancient_armor",
+"name": "Titanforge Warlord Warplate",
+"piece": "armor",
+"level": 70,
+"base": "Infernal Berserker Warplate",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 10,
+"wraith_soul_wisp": 4,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "warlord_ancient_helmet",
+"name": "Titanforge Warlord Warhelm",
+"piece": "helmet",
+"level": 70,
+"base": "Infernal Berserker Warhelm",
+"gold": 756000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "warlord_divine_ring",
+"name": "Archangel Crusader Seal",
+"piece": "ring",
+"level": 80,
+"base": "Titanforge Warlord Seal",
+"gold": 1260000,
+"items": {
+"nocturne_mist_crystal": 5,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 3
+}
+},
+{
+"id": "warlord_divine_necklace",
+"name": "Archangel Crusader Medal",
+"piece": "necklace",
+"level": 80,
+"base": "Titanforge Warlord Medal",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 3
+}
+},
+{
+"id": "warlord_divine_boots",
+"name": "Archangel Crusader Warboots",
+"piece": "boots",
+"level": 80,
+"base": "Titanforge Warlord Warboots",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "warlord_divine_gloves",
+"name": "Archangel Crusader Fists",
+"piece": "gloves",
+"level": 80,
+"base": "Titanforge Warlord Fists",
+"gold": 1620000,
+"items": {
+"nocturne_mist_crystal": 7,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "warlord_divine_armor",
+"name": "Archangel Crusader Warplate",
+"piece": "armor",
+"level": 80,
+"base": "Titanforge Warlord Warplate",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 15,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 6,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "warlord_divine_helmet",
+"name": "Archangel Crusader Warhelm",
+"piece": "helmet",
+"level": 80,
+"base": "Titanforge Warlord Warhelm",
+"gold": 1512000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "warlord_eternal_ring",
+"name": "Cosmic Conqueror Seal",
+"piece": "ring",
+"level": 90,
+"base": "Archangel Crusader Seal",
+"gold": 2520000,
+"items": {
+"gravebone_shard": 11,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 4
+}
+},
+{
+"id": "warlord_eternal_necklace",
+"name": "Cosmic Conqueror Medal",
+"piece": "necklace",
+"level": 90,
+"base": "Archangel Crusader Medal",
+"gold": 2880000,
+"items": {
+"gravebone_shard": 12,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 4
+}
+},
+{
+"id": "warlord_eternal_boots",
+"name": "Cosmic Conqueror Warboots",
+"piece": "boots",
+"level": 90,
+"base": "Archangel Crusader Warboots",
+"gold": 3600000,
+"items": {
+"gravebone_shard": 15,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "warlord_eternal_gloves",
+"name": "Cosmic Conqueror Fists",
+"piece": "gloves",
+"level": 90,
+"base": "Archangel Crusader Fists",
+"gold": 3240000,
+"items": {
+"gravebone_shard": 14,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "warlord_eternal_armor",
+"name": "Cosmic Conqueror Warplate",
+"piece": "armor",
+"level": 90,
+"base": "Archangel Crusader Warplate",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 30,
+"bloodfire_ember": 10,
+"dread_knight_crest": 1,
+"moonwater_pearl": 8,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "warlord_eternal_helmet",
+"name": "Cosmic Conqueror Warhelm",
+"piece": "helmet",
+"level": 90,
+"base": "Archangel Crusader Warhelm",
+"gold": 3024000,
+"items": {
+"gravebone_shard": 13,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "warlord_primordial_ring",
+"name": "Primal Overlord Seal",
+"piece": "ring",
+"level": 100,
+"base": "Cosmic Conqueror Seal",
+"gold": 5250000,
+"items": {
+"moonwater_pearl": 11,
+"prismatic_ore_cluster": 11,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_ring": 5
+}
+},
+{
+"id": "warlord_primordial_necklace",
+"name": "Primal Overlord Medal",
+"piece": "necklace",
+"level": 100,
+"base": "Cosmic Conqueror Medal",
+"gold": 6000000,
+"items": {
+"moonwater_pearl": 12,
+"prismatic_ore_cluster": 12,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_necklace": 5
+}
+},
+{
+"id": "warlord_primordial_boots",
+"name": "Primal Overlord Warboots",
+"piece": "boots",
+"level": 100,
+"base": "Cosmic Conqueror Warboots",
+"gold": 7500000,
+"items": {
+"moonwater_pearl": 15,
+"prismatic_ore_cluster": 15,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "warlord_primordial_gloves",
+"name": "Primal Overlord Fists",
+"piece": "gloves",
+"level": 100,
+"base": "Cosmic Conqueror Fists",
+"gold": 6750000,
+"items": {
+"moonwater_pearl": 14,
+"prismatic_ore_cluster": 14,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "warlord_primordial_armor",
+"name": "Primal Overlord Warplate",
+"piece": "armor",
+"level": 100,
+"base": "Cosmic Conqueror Warplate",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 30,
+"prismatic_ore_cluster": 30,
+"royal_seal_shard": 10,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "warlord_primordial_helmet",
+"name": "Primal Overlord Warhelm",
+"piece": "helmet",
+"level": 100,
+"base": "Cosmic Conqueror Warhelm",
+"gold": 6300000,
+"items": {
+"moonwater_pearl": 13,
+"prismatic_ore_cluster": 13,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+}
+]
+},
+"striker": {
+"th": "สไตรเกอร์",
+"recipes": [
+{
+"id": "striker_mythic_ring",
+"name": "Bloodfang Reaver Band",
+"piece": "ring",
+"level": 60,
+"base": "Sunstrike Duelist Band",
+"gold": 315000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 1
+}
+},
+{
+"id": "striker_mythic_necklace",
+"name": "Bloodfang Reaver Charm",
+"piece": "necklace",
+"level": 60,
+"base": "Sunstrike Duelist Charm",
+"gold": 360000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 1
+}
+},
+{
+"id": "striker_mythic_boots",
+"name": "Bloodfang Reaver Striders",
+"piece": "boots",
+"level": 60,
+"base": "Sunstrike Duelist Striders",
+"gold": 450000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "striker_mythic_gloves",
+"name": "Bloodfang Reaver Grips",
+"piece": "gloves",
+"level": 60,
+"base": "Sunstrike Duelist Grips",
+"gold": 405000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "striker_mythic_armor",
+"name": "Bloodfang Reaver Garb",
+"piece": "armor",
+"level": 60,
+"base": "Sunstrike Duelist Garb",
+"gold": 900000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "striker_mythic_helmet",
+"name": "Bloodfang Reaver Hood",
+"piece": "helmet",
+"level": 60,
+"base": "Sunstrike Duelist Hood",
+"gold": 378000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "striker_ancient_ring",
+"name": "Shadowstep Phantom Band",
+"piece": "ring",
+"level": 70,
+"base": "Bloodfang Reaver Band",
+"gold": 630000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 1,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 2
+}
+},
+{
+"id": "striker_ancient_necklace",
+"name": "Shadowstep Phantom Charm",
+"piece": "necklace",
+"level": 70,
+"base": "Bloodfang Reaver Charm",
+"gold": 720000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 2
+}
+},
+{
+"id": "striker_ancient_boots",
+"name": "Shadowstep Phantom Striders",
+"piece": "boots",
+"level": 70,
+"base": "Bloodfang Reaver Striders",
+"gold": 900000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "striker_ancient_gloves",
+"name": "Shadowstep Phantom Grips",
+"piece": "gloves",
+"level": 70,
+"base": "Bloodfang Reaver Grips",
+"gold": 810000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "striker_ancient_armor",
+"name": "Shadowstep Phantom Garb",
+"piece": "armor",
+"level": 70,
+"base": "Bloodfang Reaver Garb",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 10,
+"wraith_soul_wisp": 4,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "striker_ancient_helmet",
+"name": "Shadowstep Phantom Hood",
+"piece": "helmet",
+"level": 70,
+"base": "Bloodfang Reaver Hood",
+"gold": 756000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "striker_divine_ring",
+"name": "Dawnwing Lancer Band",
+"piece": "ring",
+"level": 80,
+"base": "Shadowstep Phantom Band",
+"gold": 1260000,
+"items": {
+"nocturne_mist_crystal": 5,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 3
+}
+},
+{
+"id": "striker_divine_necklace",
+"name": "Dawnwing Lancer Charm",
+"piece": "necklace",
+"level": 80,
+"base": "Shadowstep Phantom Charm",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 3
+}
+},
+{
+"id": "striker_divine_boots",
+"name": "Dawnwing Lancer Striders",
+"piece": "boots",
+"level": 80,
+"base": "Shadowstep Phantom Striders",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "striker_divine_gloves",
+"name": "Dawnwing Lancer Grips",
+"piece": "gloves",
+"level": 80,
+"base": "Shadowstep Phantom Grips",
+"gold": 1620000,
+"items": {
+"nocturne_mist_crystal": 7,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "striker_divine_armor",
+"name": "Dawnwing Lancer Garb",
+"piece": "armor",
+"level": 80,
+"base": "Shadowstep Phantom Garb",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 15,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 6,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "striker_divine_helmet",
+"name": "Dawnwing Lancer Hood",
+"piece": "helmet",
+"level": 80,
+"base": "Shadowstep Phantom Hood",
+"gold": 1512000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "striker_eternal_ring",
+"name": "Nightstar Assassin Band",
+"piece": "ring",
+"level": 90,
+"base": "Dawnwing Lancer Band",
+"gold": 2520000,
+"items": {
+"gravebone_shard": 11,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 4
+}
+},
+{
+"id": "striker_eternal_necklace",
+"name": "Nightstar Assassin Charm",
+"piece": "necklace",
+"level": 90,
+"base": "Dawnwing Lancer Charm",
+"gold": 2880000,
+"items": {
+"gravebone_shard": 12,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 4
+}
+},
+{
+"id": "striker_eternal_boots",
+"name": "Nightstar Assassin Striders",
+"piece": "boots",
+"level": 90,
+"base": "Dawnwing Lancer Striders",
+"gold": 3600000,
+"items": {
+"gravebone_shard": 15,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "striker_eternal_gloves",
+"name": "Nightstar Assassin Grips",
+"piece": "gloves",
+"level": 90,
+"base": "Dawnwing Lancer Grips",
+"gold": 3240000,
+"items": {
+"gravebone_shard": 14,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "striker_eternal_armor",
+"name": "Nightstar Assassin Garb",
+"piece": "armor",
+"level": 90,
+"base": "Dawnwing Lancer Garb",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 30,
+"bloodfire_ember": 10,
+"dread_knight_crest": 1,
+"moonwater_pearl": 8,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "striker_eternal_helmet",
+"name": "Nightstar Assassin Hood",
+"piece": "helmet",
+"level": 90,
+"base": "Dawnwing Lancer Hood",
+"gold": 3024000,
+"items": {
+"gravebone_shard": 13,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "striker_primordial_ring",
+"name": "Prism Tempest Band",
+"piece": "ring",
+"level": 100,
+"base": "Nightstar Assassin Band",
+"gold": 5250000,
+"items": {
+"moonwater_pearl": 11,
+"prismatic_ore_cluster": 11,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_ring": 5
+}
+},
+{
+"id": "striker_primordial_necklace",
+"name": "Prism Tempest Charm",
+"piece": "necklace",
+"level": 100,
+"base": "Nightstar Assassin Charm",
+"gold": 6000000,
+"items": {
+"moonwater_pearl": 12,
+"prismatic_ore_cluster": 12,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_necklace": 5
+}
+},
+{
+"id": "striker_primordial_boots",
+"name": "Prism Tempest Striders",
+"piece": "boots",
+"level": 100,
+"base": "Nightstar Assassin Striders",
+"gold": 7500000,
+"items": {
+"moonwater_pearl": 15,
+"prismatic_ore_cluster": 15,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "striker_primordial_gloves",
+"name": "Prism Tempest Grips",
+"piece": "gloves",
+"level": 100,
+"base": "Nightstar Assassin Grips",
+"gold": 6750000,
+"items": {
+"moonwater_pearl": 14,
+"prismatic_ore_cluster": 14,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "striker_primordial_armor",
+"name": "Prism Tempest Garb",
+"piece": "armor",
+"level": 100,
+"base": "Nightstar Assassin Garb",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 30,
+"prismatic_ore_cluster": 30,
+"royal_seal_shard": 10,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "striker_primordial_helmet",
+"name": "Prism Tempest Hood",
+"piece": "helmet",
+"level": 100,
+"base": "Nightstar Assassin Hood",
+"gold": 6300000,
+"items": {
+"moonwater_pearl": 13,
+"prismatic_ore_cluster": 13,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+}
+]
+},
+"chrono": {
+"th": "ผู้ทอเวลา",
+"recipes": [
+{
+"id": "chrono_mythic_armor",
+"name": "Hourglass Adept Robe",
+"piece": "armor",
+"level": 60,
+"base": "Solar Magus Robe",
+"gold": 900000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "chrono_mythic_helmet",
+"name": "Hourglass Adept Circlet",
+"piece": "helmet",
+"level": 60,
+"base": "Solar Magus Circlet",
+"gold": 378000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "chrono_mythic_ring",
+"name": "Hourglass Adept Ring",
+"piece": "ring",
+"level": 60,
+"base": "Solar Magus Ring",
+"gold": 315000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 1
+}
+},
+{
+"id": "chrono_mythic_necklace",
+"name": "Hourglass Adept Amulet",
+"piece": "necklace",
+"level": 60,
+"base": "Solar Magus Amulet",
+"gold": 360000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 1
+}
+},
+{
+"id": "chrono_mythic_boots",
+"name": "Hourglass Adept Boots",
+"piece": "boots",
+"level": 60,
+"base": "Solar Magus Boots",
+"gold": 450000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "chrono_mythic_gloves",
+"name": "Hourglass Adept Gloves",
+"piece": "gloves",
+"level": 60,
+"base": "Solar Magus Gloves",
+"gold": 405000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "chrono_ancient_armor",
+"name": "Runic Timekeeper Robe",
+"piece": "armor",
+"level": 70,
+"base": "Hourglass Adept Robe",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 10,
+"wraith_soul_wisp": 4,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "chrono_ancient_helmet",
+"name": "Runic Timekeeper Circlet",
+"piece": "helmet",
+"level": 70,
+"base": "Hourglass Adept Circlet",
+"gold": 756000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "chrono_ancient_ring",
+"name": "Runic Timekeeper Ring",
+"piece": "ring",
+"level": 70,
+"base": "Hourglass Adept Ring",
+"gold": 630000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 1,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 2
+}
+},
+{
+"id": "chrono_ancient_necklace",
+"name": "Runic Timekeeper Amulet",
+"piece": "necklace",
+"level": 70,
+"base": "Hourglass Adept Amulet",
+"gold": 720000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 2
+}
+},
+{
+"id": "chrono_ancient_boots",
+"name": "Runic Timekeeper Boots",
+"piece": "boots",
+"level": 70,
+"base": "Hourglass Adept Boots",
+"gold": 900000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "chrono_ancient_gloves",
+"name": "Runic Timekeeper Gloves",
+"piece": "gloves",
+"level": 70,
+"base": "Hourglass Adept Gloves",
+"gold": 810000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "chrono_divine_armor",
+"name": "Dawnbell Chronist Robe",
+"piece": "armor",
+"level": 80,
+"base": "Runic Timekeeper Robe",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 15,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 6,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "chrono_divine_helmet",
+"name": "Dawnbell Chronist Circlet",
+"piece": "helmet",
+"level": 80,
+"base": "Runic Timekeeper Circlet",
+"gold": 1512000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "chrono_divine_ring",
+"name": "Dawnbell Chronist Ring",
+"piece": "ring",
+"level": 80,
+"base": "Runic Timekeeper Ring",
+"gold": 1260000,
+"items": {
+"nocturne_mist_crystal": 5,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 3
+}
+},
+{
+"id": "chrono_divine_necklace",
+"name": "Dawnbell Chronist Amulet",
+"piece": "necklace",
+"level": 80,
+"base": "Runic Timekeeper Amulet",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 3
+}
+},
+{
+"id": "chrono_divine_boots",
+"name": "Dawnbell Chronist Boots",
+"piece": "boots",
+"level": 80,
+"base": "Runic Timekeeper Boots",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "chrono_divine_gloves",
+"name": "Dawnbell Chronist Gloves",
+"piece": "gloves",
+"level": 80,
+"base": "Runic Timekeeper Gloves",
+"gold": 1620000,
+"items": {
+"nocturne_mist_crystal": 7,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "chrono_eternal_armor",
+"name": "Starclock Weaver Robe",
+"piece": "armor",
+"level": 90,
+"base": "Dawnbell Chronist Robe",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 30,
+"bloodfire_ember": 10,
+"dread_knight_crest": 1,
+"moonwater_pearl": 8,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "chrono_eternal_helmet",
+"name": "Starclock Weaver Circlet",
+"piece": "helmet",
+"level": 90,
+"base": "Dawnbell Chronist Circlet",
+"gold": 3024000,
+"items": {
+"gravebone_shard": 13,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "chrono_eternal_ring",
+"name": "Starclock Weaver Ring",
+"piece": "ring",
+"level": 90,
+"base": "Dawnbell Chronist Ring",
+"gold": 2520000,
+"items": {
+"gravebone_shard": 11,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 4
+}
+},
+{
+"id": "chrono_eternal_necklace",
+"name": "Starclock Weaver Amulet",
+"piece": "necklace",
+"level": 90,
+"base": "Dawnbell Chronist Amulet",
+"gold": 2880000,
+"items": {
+"gravebone_shard": 12,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 4
+}
+},
+{
+"id": "chrono_eternal_boots",
+"name": "Starclock Weaver Boots",
+"piece": "boots",
+"level": 90,
+"base": "Dawnbell Chronist Boots",
+"gold": 3600000,
+"items": {
+"gravebone_shard": 15,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "chrono_eternal_gloves",
+"name": "Starclock Weaver Gloves",
+"piece": "gloves",
+"level": 90,
+"base": "Dawnbell Chronist Gloves",
+"gold": 3240000,
+"items": {
+"gravebone_shard": 14,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "chrono_primordial_armor",
+"name": "Primordial Timeweaver Robe",
+"piece": "armor",
+"level": 100,
+"base": "Starclock Weaver Robe",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 30,
+"prismatic_ore_cluster": 30,
+"royal_seal_shard": 10,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "chrono_primordial_helmet",
+"name": "Primordial Timeweaver Circlet",
+"piece": "helmet",
+"level": 100,
+"base": "Starclock Weaver Circlet",
+"gold": 6300000,
+"items": {
+"moonwater_pearl": 13,
+"prismatic_ore_cluster": 13,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "chrono_primordial_ring",
+"name": "Primordial Timeweaver Ring",
+"piece": "ring",
+"level": 100,
+"base": "Starclock Weaver Ring",
+"gold": 5250000,
+"items": {
+"moonwater_pearl": 11,
+"prismatic_ore_cluster": 11,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_ring": 5
+}
+},
+{
+"id": "chrono_primordial_necklace",
+"name": "Primordial Timeweaver Amulet",
+"piece": "necklace",
+"level": 100,
+"base": "Starclock Weaver Amulet",
+"gold": 6000000,
+"items": {
+"moonwater_pearl": 12,
+"prismatic_ore_cluster": 12,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_necklace": 5
+}
+},
+{
+"id": "chrono_primordial_boots",
+"name": "Primordial Timeweaver Boots",
+"piece": "boots",
+"level": 100,
+"base": "Starclock Weaver Boots",
+"gold": 7500000,
+"items": {
+"moonwater_pearl": 15,
+"prismatic_ore_cluster": 15,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "chrono_primordial_gloves",
+"name": "Primordial Timeweaver Gloves",
+"piece": "gloves",
+"level": 100,
+"base": "Starclock Weaver Gloves",
+"gold": 6750000,
+"items": {
+"moonwater_pearl": 14,
+"prismatic_ore_cluster": 14,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+}
+]
+},
+"saint": {
+"th": "อัศวินศรัทธา",
+"recipes": [
+{
+"id": "saint_mythic_armor",
+"name": "Dawnlight Templar Vestplate",
+"piece": "armor",
+"level": 60,
+"base": "Solar Magus Robe",
+"gold": 900000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "saint_mythic_helmet",
+"name": "Dawnlight Templar Halo Helm",
+"piece": "helmet",
+"level": 60,
+"base": "Solar Magus Circlet",
+"gold": 378000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "saint_mythic_ring",
+"name": "Dawnlight Templar Signet",
+"piece": "ring",
+"level": 60,
+"base": "Solar Magus Ring",
+"gold": 315000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 1
+}
+},
+{
+"id": "saint_mythic_necklace",
+"name": "Dawnlight Templar Rosary",
+"piece": "necklace",
+"level": 60,
+"base": "Solar Magus Amulet",
+"gold": 360000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 1
+}
+},
+{
+"id": "saint_mythic_boots",
+"name": "Dawnlight Templar Greaves",
+"piece": "boots",
+"level": 60,
+"base": "Solar Magus Boots",
+"gold": 450000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "saint_mythic_gloves",
+"name": "Dawnlight Templar Gauntlets",
+"piece": "gloves",
+"level": 60,
+"base": "Solar Magus Gloves",
+"gold": 405000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "saint_ancient_armor",
+"name": "Runic Sanctuary Vestplate",
+"piece": "armor",
+"level": 70,
+"base": "Dawnlight Templar Vestplate",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 10,
+"wraith_soul_wisp": 4,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "saint_ancient_helmet",
+"name": "Runic Sanctuary Halo Helm",
+"piece": "helmet",
+"level": 70,
+"base": "Dawnlight Templar Halo Helm",
+"gold": 756000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "saint_ancient_ring",
+"name": "Runic Sanctuary Signet",
+"piece": "ring",
+"level": 70,
+"base": "Dawnlight Templar Signet",
+"gold": 630000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 1,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 2
+}
+},
+{
+"id": "saint_ancient_necklace",
+"name": "Runic Sanctuary Rosary",
+"piece": "necklace",
+"level": 70,
+"base": "Dawnlight Templar Rosary",
+"gold": 720000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 2
+}
+},
+{
+"id": "saint_ancient_boots",
+"name": "Runic Sanctuary Greaves",
+"piece": "boots",
+"level": 70,
+"base": "Dawnlight Templar Greaves",
+"gold": 900000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "saint_ancient_gloves",
+"name": "Runic Sanctuary Gauntlets",
+"piece": "gloves",
+"level": 70,
+"base": "Dawnlight Templar Gauntlets",
+"gold": 810000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "saint_divine_armor",
+"name": "Radiant Cathedral Vestplate",
+"piece": "armor",
+"level": 80,
+"base": "Runic Sanctuary Vestplate",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 15,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 6,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "saint_divine_helmet",
+"name": "Radiant Cathedral Halo Helm",
+"piece": "helmet",
+"level": 80,
+"base": "Runic Sanctuary Halo Helm",
+"gold": 1512000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "saint_divine_ring",
+"name": "Radiant Cathedral Signet",
+"piece": "ring",
+"level": 80,
+"base": "Runic Sanctuary Signet",
+"gold": 1260000,
+"items": {
+"nocturne_mist_crystal": 5,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 3
+}
+},
+{
+"id": "saint_divine_necklace",
+"name": "Radiant Cathedral Rosary",
+"piece": "necklace",
+"level": 80,
+"base": "Runic Sanctuary Rosary",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 3
+}
+},
+{
+"id": "saint_divine_boots",
+"name": "Radiant Cathedral Greaves",
+"piece": "boots",
+"level": 80,
+"base": "Runic Sanctuary Greaves",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "saint_divine_gloves",
+"name": "Radiant Cathedral Gauntlets",
+"piece": "gloves",
+"level": 80,
+"base": "Runic Sanctuary Gauntlets",
+"gold": 1620000,
+"items": {
+"nocturne_mist_crystal": 7,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "saint_eternal_armor",
+"name": "Astral Saint Vestplate",
+"piece": "armor",
+"level": 90,
+"base": "Radiant Cathedral Vestplate",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 30,
+"bloodfire_ember": 10,
+"dread_knight_crest": 1,
+"moonwater_pearl": 8,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "saint_eternal_helmet",
+"name": "Astral Saint Halo Helm",
+"piece": "helmet",
+"level": 90,
+"base": "Radiant Cathedral Halo Helm",
+"gold": 3024000,
+"items": {
+"gravebone_shard": 13,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "saint_eternal_ring",
+"name": "Astral Saint Signet",
+"piece": "ring",
+"level": 90,
+"base": "Radiant Cathedral Signet",
+"gold": 2520000,
+"items": {
+"gravebone_shard": 11,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 4
+}
+},
+{
+"id": "saint_eternal_necklace",
+"name": "Astral Saint Rosary",
+"piece": "necklace",
+"level": 90,
+"base": "Radiant Cathedral Rosary",
+"gold": 2880000,
+"items": {
+"gravebone_shard": 12,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 4
+}
+},
+{
+"id": "saint_eternal_boots",
+"name": "Astral Saint Greaves",
+"piece": "boots",
+"level": 90,
+"base": "Radiant Cathedral Greaves",
+"gold": 3600000,
+"items": {
+"gravebone_shard": 15,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "saint_eternal_gloves",
+"name": "Astral Saint Gauntlets",
+"piece": "gloves",
+"level": 90,
+"base": "Radiant Cathedral Gauntlets",
+"gold": 3240000,
+"items": {
+"gravebone_shard": 14,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "saint_primordial_armor",
+"name": "Primordial Saint Vestplate",
+"piece": "armor",
+"level": 100,
+"base": "Astral Saint Vestplate",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 30,
+"prismatic_ore_cluster": 30,
+"royal_seal_shard": 10,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "saint_primordial_helmet",
+"name": "Primordial Saint Halo Helm",
+"piece": "helmet",
+"level": 100,
+"base": "Astral Saint Halo Helm",
+"gold": 6300000,
+"items": {
+"moonwater_pearl": 13,
+"prismatic_ore_cluster": 13,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "saint_primordial_ring",
+"name": "Primordial Saint Signet",
+"piece": "ring",
+"level": 100,
+"base": "Astral Saint Signet",
+"gold": 5250000,
+"items": {
+"moonwater_pearl": 11,
+"prismatic_ore_cluster": 11,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_ring": 5
+}
+},
+{
+"id": "saint_primordial_necklace",
+"name": "Primordial Saint Rosary",
+"piece": "necklace",
+"level": 100,
+"base": "Astral Saint Rosary",
+"gold": 6000000,
+"items": {
+"moonwater_pearl": 12,
+"prismatic_ore_cluster": 12,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_necklace": 5
+}
+},
+{
+"id": "saint_primordial_boots",
+"name": "Primordial Saint Greaves",
+"piece": "boots",
+"level": 100,
+"base": "Astral Saint Greaves",
+"gold": 7500000,
+"items": {
+"moonwater_pearl": 15,
+"prismatic_ore_cluster": 15,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "saint_primordial_gloves",
+"name": "Primordial Saint Gauntlets",
+"piece": "gloves",
+"level": 100,
+"base": "Astral Saint Gauntlets",
+"gold": 6750000,
+"items": {
+"moonwater_pearl": 14,
+"prismatic_ore_cluster": 14,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+}
+]
+},
+"oracle": {
+"th": "ผู้ขับขานพร",
+"recipes": [
+{
+"id": "oracle_mythic_armor",
+"name": "Moonlit Cantor Vestment",
+"piece": "armor",
+"level": 60,
+"base": "Solar Magus Robe",
+"gold": 900000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "oracle_mythic_helmet",
+"name": "Moonlit Cantor Diadem",
+"piece": "helmet",
+"level": 60,
+"base": "Solar Magus Circlet",
+"gold": 378000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "oracle_mythic_ring",
+"name": "Moonlit Cantor Ring",
+"piece": "ring",
+"level": 60,
+"base": "Solar Magus Ring",
+"gold": 315000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 1
+}
+},
+{
+"id": "oracle_mythic_necklace",
+"name": "Moonlit Cantor Bell Pendant",
+"piece": "necklace",
+"level": 60,
+"base": "Solar Magus Amulet",
+"gold": 360000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 1
+}
+},
+{
+"id": "oracle_mythic_boots",
+"name": "Moonlit Cantor Boots",
+"piece": "boots",
+"level": 60,
+"base": "Solar Magus Boots",
+"gold": 450000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "oracle_mythic_gloves",
+"name": "Moonlit Cantor Gloves",
+"piece": "gloves",
+"level": 60,
+"base": "Solar Magus Gloves",
+"gold": 405000,
+"items": {
+"boss_sigil_lava": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 1
+}
+},
+{
+"id": "oracle_ancient_armor",
+"name": "Runesong Minstrel Vestment",
+"piece": "armor",
+"level": 70,
+"base": "Moonlit Cantor Vestment",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 10,
+"wraith_soul_wisp": 4,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "oracle_ancient_helmet",
+"name": "Runesong Minstrel Diadem",
+"piece": "helmet",
+"level": 70,
+"base": "Moonlit Cantor Diadem",
+"gold": 756000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "oracle_ancient_ring",
+"name": "Runesong Minstrel Ring",
+"piece": "ring",
+"level": 70,
+"base": "Moonlit Cantor Ring",
+"gold": 630000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 1,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 2
+}
+},
+{
+"id": "oracle_ancient_necklace",
+"name": "Runesong Minstrel Bell Pendant",
+"piece": "necklace",
+"level": 70,
+"base": "Moonlit Cantor Bell Pendant",
+"gold": 720000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 2
+}
+},
+{
+"id": "oracle_ancient_boots",
+"name": "Runesong Minstrel Boots",
+"piece": "boots",
+"level": 70,
+"base": "Moonlit Cantor Boots",
+"gold": 900000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "oracle_ancient_gloves",
+"name": "Runesong Minstrel Gloves",
+"piece": "gloves",
+"level": 70,
+"base": "Moonlit Cantor Gloves",
+"gold": 810000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "oracle_divine_armor",
+"name": "Celestial Chorister Vestment",
+"piece": "armor",
+"level": 80,
+"base": "Runesong Minstrel Vestment",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 15,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 6,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "oracle_divine_helmet",
+"name": "Celestial Chorister Diadem",
+"piece": "helmet",
+"level": 80,
+"base": "Runesong Minstrel Diadem",
+"gold": 1512000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "oracle_divine_ring",
+"name": "Celestial Chorister Ring",
+"piece": "ring",
+"level": 80,
+"base": "Runesong Minstrel Ring",
+"gold": 1260000,
+"items": {
+"nocturne_mist_crystal": 5,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 3
+}
+},
+{
+"id": "oracle_divine_necklace",
+"name": "Celestial Chorister Bell Pendant",
+"piece": "necklace",
+"level": 80,
+"base": "Runesong Minstrel Bell Pendant",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 3
+}
+},
+{
+"id": "oracle_divine_boots",
+"name": "Celestial Chorister Boots",
+"piece": "boots",
+"level": 80,
+"base": "Runesong Minstrel Boots",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "oracle_divine_gloves",
+"name": "Celestial Chorister Gloves",
+"piece": "gloves",
+"level": 80,
+"base": "Runesong Minstrel Gloves",
+"gold": 1620000,
+"items": {
+"nocturne_mist_crystal": 7,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "oracle_eternal_armor",
+"name": "Starsong Cantor Vestment",
+"piece": "armor",
+"level": 90,
+"base": "Celestial Chorister Vestment",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 30,
+"bloodfire_ember": 10,
+"dread_knight_crest": 1,
+"moonwater_pearl": 8,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "oracle_eternal_helmet",
+"name": "Starsong Cantor Diadem",
+"piece": "helmet",
+"level": 90,
+"base": "Celestial Chorister Diadem",
+"gold": 3024000,
+"items": {
+"gravebone_shard": 13,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "oracle_eternal_ring",
+"name": "Starsong Cantor Ring",
+"piece": "ring",
+"level": 90,
+"base": "Celestial Chorister Ring",
+"gold": 2520000,
+"items": {
+"gravebone_shard": 11,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 4
+}
+},
+{
+"id": "oracle_eternal_necklace",
+"name": "Starsong Cantor Bell Pendant",
+"piece": "necklace",
+"level": 90,
+"base": "Celestial Chorister Bell Pendant",
+"gold": 2880000,
+"items": {
+"gravebone_shard": 12,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 4
+}
+},
+{
+"id": "oracle_eternal_boots",
+"name": "Starsong Cantor Boots",
+"piece": "boots",
+"level": 90,
+"base": "Celestial Chorister Boots",
+"gold": 3600000,
+"items": {
+"gravebone_shard": 15,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "oracle_eternal_gloves",
+"name": "Starsong Cantor Gloves",
+"piece": "gloves",
+"level": 90,
+"base": "Celestial Chorister Gloves",
+"gold": 3240000,
+"items": {
+"gravebone_shard": 14,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "oracle_primordial_armor",
+"name": "Primordial Songweaver Vestment",
+"piece": "armor",
+"level": 100,
+"base": "Starsong Cantor Vestment",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 30,
+"prismatic_ore_cluster": 30,
+"royal_seal_shard": 10,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "oracle_primordial_helmet",
+"name": "Primordial Songweaver Diadem",
+"piece": "helmet",
+"level": 100,
+"base": "Starsong Cantor Diadem",
+"gold": 6300000,
+"items": {
+"moonwater_pearl": 13,
+"prismatic_ore_cluster": 13,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "oracle_primordial_ring",
+"name": "Primordial Songweaver Ring",
+"piece": "ring",
+"level": 100,
+"base": "Starsong Cantor Ring",
+"gold": 5250000,
+"items": {
+"moonwater_pearl": 11,
+"prismatic_ore_cluster": 11,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_ring": 5
+}
+},
+{
+"id": "oracle_primordial_necklace",
+"name": "Primordial Songweaver Bell Pendant",
+"piece": "necklace",
+"level": 100,
+"base": "Starsong Cantor Bell Pendant",
+"gold": 6000000,
+"items": {
+"moonwater_pearl": 12,
+"prismatic_ore_cluster": 12,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_necklace": 5
+}
+},
+{
+"id": "oracle_primordial_boots",
+"name": "Primordial Songweaver Boots",
+"piece": "boots",
+"level": 100,
+"base": "Starsong Cantor Boots",
+"gold": 7500000,
+"items": {
+"moonwater_pearl": 15,
+"prismatic_ore_cluster": 15,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "oracle_primordial_gloves",
+"name": "Primordial Songweaver Gloves",
+"piece": "gloves",
+"level": 100,
+"base": "Starsong Cantor Gloves",
+"gold": 6750000,
+"items": {
+"moonwater_pearl": 14,
+"prismatic_ore_cluster": 14,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+}
+]
+},
+"dragon": {
+"th": "เกล็ดมังกรหยก",
+"recipes": [
+{
+"id": "dragon_ancient_armor",
+"name": "Jade Wyrmscale Armor",
+"piece": "armor",
+"level": 70,
+"base": "Crimson Dragonscale Armor",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 10,
+"wraith_soul_wisp": 4,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "dragon_divine_armor",
+"name": "Celestial Dragonscale Armor",
+"piece": "armor",
+"level": 80,
+"base": "Jade Wyrmscale Armor",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 15,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 6,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "dragon_eternal_armor",
+"name": "Eternal Starwyrm Armor",
+"piece": "armor",
+"level": 90,
+"base": "Celestial Dragonscale Armor",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 30,
+"bloodfire_ember": 10,
+"dread_knight_crest": 1,
+"moonwater_pearl": 8,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "dragon_primordial_armor",
+"name": "Dragon Sovereign Armor",
+"piece": "armor",
+"level": 100,
+"base": "Eternal Starwyrm Armor",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 30,
+"prismatic_ore_cluster": 30,
+"royal_seal_shard": 10,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "dragon_ancient_helmet",
+"name": "Jade Wyrmscale Helm",
+"piece": "helmet",
+"level": 70,
+"base": "Crimson Dragonscale Helm",
+"gold": 756000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "dragon_divine_helmet",
+"name": "Celestial Dragonscale Helm",
+"piece": "helmet",
+"level": 80,
+"base": "Jade Wyrmscale Helm",
+"gold": 1512000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "dragon_eternal_helmet",
+"name": "Eternal Starwyrm Helm",
+"piece": "helmet",
+"level": 90,
+"base": "Celestial Dragonscale Helm",
+"gold": 3024000,
+"items": {
+"gravebone_shard": 13,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "dragon_primordial_helmet",
+"name": "Dragon Sovereign Helm",
+"piece": "helmet",
+"level": 100,
+"base": "Eternal Starwyrm Helm",
+"gold": 6300000,
+"items": {
+"moonwater_pearl": 13,
+"prismatic_ore_cluster": 13,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "dragon_ancient_gloves",
+"name": "Jade Wyrmscale Gauntlets",
+"piece": "gloves",
+"level": 70,
+"base": "Crimson Dragonscale Gauntlets",
+"gold": 810000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "dragon_divine_gloves",
+"name": "Celestial Dragonscale Gauntlets",
+"piece": "gloves",
+"level": 80,
+"base": "Jade Wyrmscale Gauntlets",
+"gold": 1620000,
+"items": {
+"nocturne_mist_crystal": 7,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "dragon_eternal_gloves",
+"name": "Eternal Starwyrm Gauntlets",
+"piece": "gloves",
+"level": 90,
+"base": "Celestial Dragonscale Gauntlets",
+"gold": 3240000,
+"items": {
+"gravebone_shard": 14,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "dragon_primordial_gloves",
+"name": "Dragon Sovereign Gauntlets",
+"piece": "gloves",
+"level": 100,
+"base": "Eternal Starwyrm Gauntlets",
+"gold": 6750000,
+"items": {
+"moonwater_pearl": 14,
+"prismatic_ore_cluster": 14,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "dragon_ancient_boots",
+"name": "Jade Wyrmscale Greaves",
+"piece": "boots",
+"level": 70,
+"base": "Crimson Dragonscale Greaves",
+"gold": 900000,
+"items": {
+"nocturne_mist_crystal": 5,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 2
+}
+},
+{
+"id": "dragon_divine_boots",
+"name": "Celestial Dragonscale Greaves",
+"piece": "boots",
+"level": 80,
+"base": "Jade Wyrmscale Greaves",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 3,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 3
+}
+},
+{
+"id": "dragon_eternal_boots",
+"name": "Eternal Starwyrm Greaves",
+"piece": "boots",
+"level": 90,
+"base": "Celestial Dragonscale Greaves",
+"gold": 3600000,
+"items": {
+"gravebone_shard": 15,
+"bloodfire_ember": 5,
+"dread_knight_crest": 1,
+"moonwater_pearl": 4,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_armor": 4
+}
+},
+{
+"id": "dragon_primordial_boots",
+"name": "Dragon Sovereign Greaves",
+"piece": "boots",
+"level": 100,
+"base": "Eternal Starwyrm Greaves",
+"gold": 7500000,
+"items": {
+"moonwater_pearl": 15,
+"prismatic_ore_cluster": 15,
+"royal_seal_shard": 5,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_armor": 5
+}
+},
+{
+"id": "dragon_ancient_necklace",
+"name": "Jade Wyrmscale Pendant",
+"piece": "necklace",
+"level": 70,
+"base": "Crimson Dragonscale Pendant",
+"gold": 720000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 2,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 2
+}
+},
+{
+"id": "dragon_divine_necklace",
+"name": "Celestial Dragonscale Pendant",
+"piece": "necklace",
+"level": 80,
+"base": "Jade Wyrmscale Pendant",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 6,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 3
+}
+},
+{
+"id": "dragon_eternal_necklace",
+"name": "Eternal Starwyrm Pendant",
+"piece": "necklace",
+"level": 90,
+"base": "Celestial Dragonscale Pendant",
+"gold": 2880000,
+"items": {
+"gravebone_shard": 12,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_necklace": 4
+}
+},
+{
+"id": "dragon_primordial_necklace",
+"name": "Dragon Sovereign Pendant",
+"piece": "necklace",
+"level": 100,
+"base": "Eternal Starwyrm Pendant",
+"gold": 6000000,
+"items": {
+"moonwater_pearl": 12,
+"prismatic_ore_cluster": 12,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_necklace": 5
+}
+},
+{
+"id": "dragon_ancient_ring",
+"name": "Jade Wyrmscale Signet",
+"piece": "ring",
+"level": 70,
+"base": "Crimson Dragonscale Signet",
+"gold": 630000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 1,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 2
+}
+},
+{
+"id": "dragon_divine_ring",
+"name": "Celestial Dragonscale Signet",
+"piece": "ring",
+"level": 80,
+"base": "Jade Wyrmscale Signet",
+"gold": 1260000,
+"items": {
+"nocturne_mist_crystal": 5,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 3
+}
+},
+{
+"id": "dragon_eternal_ring",
+"name": "Eternal Starwyrm Signet",
+"piece": "ring",
+"level": 90,
+"base": "Celestial Dragonscale Signet",
+"gold": 2520000,
+"items": {
+"gravebone_shard": 11,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 4
+}
+},
+{
+"id": "dragon_primordial_ring",
+"name": "Dragon Sovereign Signet",
+"piece": "ring",
+"level": 100,
+"base": "Eternal Starwyrm Signet",
+"gold": 5250000,
+"items": {
+"moonwater_pearl": 11,
+"prismatic_ore_cluster": 11,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_ring": 5
+}
+},
+{
+"id": "dragon_ancient_shield",
+"name": "Jade Wyrmscale Shield",
+"piece": "shield",
+"level": 70,
+"base": "Crimson Dragonscale Shield",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 8,
+"wraith_soul_wisp": 3,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_shield": 2
+}
+},
+{
+"id": "dragon_divine_shield",
+"name": "Celestial Dragonscale Shield",
+"piece": "shield",
+"level": 80,
+"base": "Jade Wyrmscale Shield",
+"gold": 2880000,
+"items": {
+"nocturne_mist_crystal": 12,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 5,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_shield": 3
+}
+},
+{
+"id": "dragon_eternal_shield",
+"name": "Eternal Starwyrm Shield",
+"piece": "shield",
+"level": 90,
+"base": "Celestial Dragonscale Shield",
+"gold": 5760000,
+"items": {
+"gravebone_shard": 24,
+"bloodfire_ember": 8,
+"dread_knight_crest": 1,
+"moonwater_pearl": 6,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_shield": 4
+}
+},
+{
+"id": "dragon_primordial_shield",
+"name": "Dragon Sovereign Shield",
+"piece": "shield",
+"level": 100,
+"base": "Eternal Starwyrm Shield",
+"gold": 12000000,
+"items": {
+"moonwater_pearl": 24,
+"prismatic_ore_cluster": 24,
+"royal_seal_shard": 8,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_shield": 5
+}
+}
+]
+},
+"dragonblood": {
+"th": "ราชันมังกร / โลหิตมังกร",
+"recipes": [
+{
+"id": "dragonblood_ancient_blade",
+"name": "Jade Dragonblood Blade",
+"piece": "weapon",
+"level": 70,
+"base": "Dragonblood Blade",
+"gold": 1800000,
+"items": {
+"nocturne_mist_crystal": 15,
+"wraith_soul_wisp": 5,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 2
+}
+},
+{
+"id": "dragonblood_divine_blade",
+"name": "Celestial Dragonblood Blade",
+"piece": "weapon",
+"level": 80,
+"base": "Jade Dragonblood Blade",
+"gold": 3600000,
+"items": {
+"nocturne_mist_crystal": 20,
+"wraith_soul_wisp": 8,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 8,
+"boss_relic_dark_fog": 1,
+"forge_stone_weapon": 3
+}
+},
+{
+"id": "dragonblood_eternal_blade",
+"name": "Starwyrm Dragonblood Blade",
+"piece": "weapon",
+"level": 90,
+"base": "Celestial Dragonblood Blade",
+"gold": 7200000,
+"items": {
+"gravebone_shard": 40,
+"bloodfire_ember": 15,
+"dread_knight_crest": 2,
+"moonwater_pearl": 10,
+"boss_relic_death_valley": 1,
+"forge_stone_weapon": 4
+}
+},
+{
+"id": "dragonblood_primordial_blade",
+"name": "Primordial Dragonblood Blade",
+"piece": "weapon",
+"level": 100,
+"base": "Starwyrm Dragonblood Blade",
+"gold": 15000000,
+"items": {
+"moonwater_pearl": 40,
+"spirit_lotus_essence": 15,
+"miralune_scale": 1,
+"prismatic_ore_cluster": 40,
+"ancient_gear_core": 15,
+"ferrumax_heart": 1,
+"royal_seal_shard": 15,
+"cursed_crown_fragment": 5,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"forge_stone_weapon": 5
+}
+},
+{
+"id": "dragonblood_ancient_aegis",
+"name": "Jade Dragon Aegis",
+"piece": "shield",
+"level": 70,
+"base": "Dragon Aegis",
+"gold": 1440000,
+"items": {
+"nocturne_mist_crystal": 8,
+"wraith_soul_wisp": 3,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_shield": 2
+}
+},
+{
+"id": "dragonblood_divine_aegis",
+"name": "Celestial Dragon Aegis",
+"piece": "shield",
+"level": 80,
+"base": "Jade Dragon Aegis",
+"gold": 2880000,
+"items": {
+"nocturne_mist_crystal": 12,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 5,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_shield": 3
+}
+},
+{
+"id": "dragonblood_eternal_aegis",
+"name": "Starwyrm Dragon Aegis",
+"piece": "shield",
+"level": 90,
+"base": "Celestial Dragon Aegis",
+"gold": 5760000,
+"items": {
+"gravebone_shard": 24,
+"bloodfire_ember": 8,
+"dread_knight_crest": 1,
+"moonwater_pearl": 6,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_shield": 4
+}
+},
+{
+"id": "dragonblood_primordial_aegis",
+"name": "Primordial Dragon Aegis",
+"piece": "shield",
+"level": 100,
+"base": "Starwyrm Dragon Aegis",
+"gold": 12000000,
+"items": {
+"moonwater_pearl": 24,
+"prismatic_ore_cluster": 24,
+"royal_seal_shard": 8,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_shield": 5
+}
+},
+{
+"id": "dragonblood_ancient_signet",
+"name": "Jade Dragonblood Signet",
+"piece": "ring",
+"level": 70,
+"base": "Dragonblood Signet",
+"gold": 630000,
+"items": {
+"nocturne_mist_crystal": 4,
+"wraith_soul_wisp": 1,
+"boss_relic_jungle": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 2
+}
+},
+{
+"id": "dragonblood_divine_signet",
+"name": "Celestial Dragonblood Signet",
+"piece": "ring",
+"level": 80,
+"base": "Jade Dragonblood Signet",
+"gold": 1260000,
+"items": {
+"nocturne_mist_crystal": 5,
+"abyss_veil_sigil": 1,
+"gravebone_shard": 2,
+"boss_relic_jungle": 1,
+"boss_relic_dark_fog": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 3
+}
+},
+{
+"id": "dragonblood_eternal_signet",
+"name": "Starwyrm Dragonblood Signet",
+"piece": "ring",
+"level": 90,
+"base": "Celestial Dragonblood Signet",
+"gold": 2520000,
+"items": {
+"gravebone_shard": 11,
+"bloodfire_ember": 4,
+"dread_knight_crest": 1,
+"moonwater_pearl": 3,
+"boss_relic_dark_fog": 1,
+"boss_relic_death_valley": 1,
+"boss_sigil_snow": 1,
+"forge_stone_ring": 4
+}
+},
+{
+"id": "dragonblood_primordial_signet",
+"name": "Primordial Dragonblood Signet",
+"piece": "ring",
+"level": 100,
+"base": "Starwyrm Dragonblood Signet",
+"gold": 5250000,
+"items": {
+"moonwater_pearl": 11,
+"prismatic_ore_cluster": 11,
+"royal_seal_shard": 4,
+"miralune_scale": 1,
+"boss_relic_death_valley": 1,
+"boss_relic_spirit_lake": 1,
+"boss_relic_abandoned_mine": 1,
+"boss_relic_ruined_castle": 1,
+"forge_stone_ring": 5
+}
+}
+]
+}
+},
+"materials": {
+"boss_relic_death_valley": {
+"name": "Doom Colossus Relic Chest",
+"sources": [
+{
+"map": "death_valley",
+"monster": "Gorath, Doom Colossus",
+"level": 99,
+"boss": true,
+"rate": 50.0
+}
+]
+},
+"boss_relic_abandoned_mine": {
+"name": "Ferrumax Relic Chest",
+"sources": [
+{
+"map": "abandoned_mine",
+"monster": "Ferrumax, Mine Colossus",
+"level": 140,
+"boss": true,
+"rate": 50.0
+}
+]
+},
+"boss_sigil_snow": {
+"name": "Glacial Sigil",
+"sources": [
+{
+"map": "snow",
+"monster": "Frost King Ymir",
+"level": 45,
+"boss": true,
+"rate": 40.0
+}
+]
+},
+"boss_sigil_lava": {
+"name": "Inferno Sigil",
+"sources": [
+{
+"map": "lava",
+"monster": "Infernal Magma Titan",
+"level": 32,
+"boss": true,
+"rate": 40.0
+}
+]
+},
+"boss_relic_spirit_lake": {
+"name": "Miralune Relic Chest",
+"sources": [
+{
+"map": "spirit_lake",
+"monster": "Miralune, Spirit Leviathan",
+"level": 120,
+"boss": true,
+"rate": 50.0
+}
+]
+},
+"boss_relic_dark_fog": {
+"name": "Nocturne Relic Chest",
+"sources": [
+{
+"map": "dark_fog",
+"monster": "Morthane, Nocturne Reaper",
+"level": 90,
+"boss": true,
+"rate": 50.0
+}
+]
+},
+"boss_relic_ruined_castle": {
+"name": "Vhalzor Relic Chest",
+"sources": [
+{
+"map": "ruined_castle",
+"monster": "Vhalzor, The Ruined King",
+"level": 150,
+"boss": true,
+"rate": 50.0
+}
+]
+},
+"boss_relic_jungle": {
+"name": "Viridrax Relic Chest",
+"sources": [
+{
+"map": "jungle",
+"monster": "Viridrax, Emerald Hydra",
+"level": 70,
+"boss": true,
+"rate": 50.0
+}
+]
+},
+"ancient_gear_core": {
+"name": "Ancient Gear Core",
+"sources": [
+{
+"map": "abandoned_mine",
+"monster": "Prismatic Ore Crawler",
+"level": 122,
+"boss": false,
+"rate": 0.064
+},
+{
+"map": "abandoned_mine",
+"monster": "Rustbound Golem",
+"level": 130,
+"boss": false,
+"rate": 0.064
+},
+{
+"map": "abandoned_mine",
+"monster": "Lantern Mine Wraith",
+"level": 138,
+"boss": false,
+"rate": 0.24
+},
+{
+"map": "abandoned_mine",
+"monster": "Ferrumax, Mine Colossus",
+"level": 140,
+"boss": true,
+"rate": 3.08
+}
+]
+},
+"forge_stone_armor": {
+"name": "Armor Forge Stone",
+"sources": []
+},
+"cursed_crown_fragment": {
+"name": "Cursed Crown Fragment",
+"sources": [
+{
+"map": "ruined_castle",
+"monster": "Cursed Castle Squire",
+"level": 142,
+"boss": false,
+"rate": 0.056
+},
+{
+"map": "ruined_castle",
+"monster": "Royal Blood Gargoyle",
+"level": 146,
+"boss": false,
+"rate": 0.056
+},
+{
+"map": "ruined_castle",
+"monster": "Ruined Arcane Sentinel",
+"level": 149,
+"boss": false,
+"rate": 0.21599999999999997
+},
+{
+"map": "ruined_castle",
+"monster": "Vhalzor, The Ruined King",
+"level": 150,
+"boss": true,
+"rate": 3.08
+}
+]
+},
+"ferrumax_heart": {
+"name": "Ferrumax Molten Heart",
+"sources": [
+{
+"map": "abandoned_mine",
+"monster": "Lantern Mine Wraith",
+"level": 138,
+"boss": false,
+"rate": 0.04
+},
+{
+"map": "abandoned_mine",
+"monster": "Ferrumax, Mine Colossus",
+"level": 140,
+"boss": true,
+"rate": 0.5760000000000001
+}
+]
+},
+"royal_seal_shard": {
+"name": "Fractured Royal Seal",
+"sources": [
+{
+"map": "death_valley",
+"monster": "Dread Abyss Knight",
+"level": 99,
+"boss": false,
+"rate": 0.12
+},
+{
+"map": "ruined_castle",
+"monster": "Cursed Castle Squire",
+"level": 142,
+"boss": false,
+"rate": 0.192
+},
+{
+"map": "ruined_castle",
+"monster": "Royal Blood Gargoyle",
+"level": 146,
+"boss": false,
+"rate": 0.192
+},
+{
+"map": "ruined_castle",
+"monster": "Ruined Arcane Sentinel",
+"level": 149,
+"boss": false,
+"rate": 0.544
+},
+{
+"map": "ruined_castle",
+"monster": "Vhalzor, The Ruined King",
+"level": 150,
+"boss": true,
+"rate": 7.92
+}
+]
+},
+"miralune_scale": {
+"name": "Miralune Leviathan Scale",
+"sources": [
+{
+"map": "spirit_lake",
+"monster": "Lotus Guardian",
+"level": 118,
+"boss": false,
+"rate": 0.04
+},
+{
+"map": "spirit_lake",
+"monster": "Miralune, Spirit Leviathan",
+"level": 120,
+"boss": true,
+"rate": 0.5760000000000001
+}
+]
+},
+"moonwater_pearl": {
+"name": "Moonwater Pearl",
+"sources": [
+{
+"map": "death_valley",
+"monster": "Dread Abyss Knight",
+"level": 99,
+"boss": false,
+"rate": 0.28800000000000003
+},
+{
+"map": "spirit_lake",
+"monster": "Moonfin Nymph",
+"level": 102,
+"boss": false,
+"rate": 0.21599999999999997
+},
+{
+"map": "spirit_lake",
+"monster": "Crystal Kelpie",
+"level": 110,
+"boss": false,
+"rate": 0.21599999999999997
+},
+{
+"map": "spirit_lake",
+"monster": "Lotus Guardian",
+"level": 118,
+"boss": false,
+"rate": 0.576
+},
+{
+"map": "spirit_lake",
+"monster": "Miralune, Spirit Leviathan",
+"level": 120,
+"boss": true,
+"rate": 7.92
+}
+]
+},
+"forge_stone_necklace": {
+"name": "Necklace Forge Stone",
+"sources": []
+},
+"prismatic_ore_cluster": {
+"name": "Prismatic Ore Cluster",
+"sources": [
+{
+"map": "death_valley",
+"monster": "Dread Abyss Knight",
+"level": 99,
+"boss": false,
+"rate": 0.28800000000000003
+},
+{
+"map": "abandoned_mine",
+"monster": "Prismatic Ore Crawler",
+"level": 122,
+"boss": false,
+"rate": 0.21599999999999997
+},
+{
+"map": "abandoned_mine",
+"monster": "Rustbound Golem",
+"level": 130,
+"boss": false,
+"rate": 0.21599999999999997
+},
+{
+"map": "abandoned_mine",
+"monster": "Lantern Mine Wraith",
+"level": 138,
+"boss": false,
+"rate": 0.576
+},
+{
+"map": "abandoned_mine",
+"monster": "Ferrumax, Mine Colossus",
+"level": 140,
+"boss": true,
+"rate": 7.92
+}
+]
+},
+"forge_stone_ring": {
+"name": "Ring Forge Stone",
+"sources": []
+},
+"forge_stone_shield": {
+"name": "Shield Forge Stone",
+"sources": []
+},
+"spirit_lotus_essence": {
+"name": "Spirit Lotus Essence",
+"sources": [
+{
+"map": "spirit_lake",
+"monster": "Moonfin Nymph",
+"level": 102,
+"boss": false,
+"rate": 0.064
+},
+{
+"map": "spirit_lake",
+"monster": "Crystal Kelpie",
+"level": 110,
+"boss": false,
+"rate": 0.064
+},
+{
+"map": "spirit_lake",
+"monster": "Lotus Guardian",
+"level": 118,
+"boss": false,
+"rate": 0.24
+},
+{
+"map": "spirit_lake",
+"monster": "Miralune, Spirit Leviathan",
+"level": 120,
+"boss": true,
+"rate": 3.08
+}
+]
+},
+"forge_stone_weapon": {
+"name": "Weapon Forge Stone",
+"sources": []
+},
+"wraith_soul_wisp": {
+"name": "ดวงวิญญาณภูตหมอก",
+"sources": [
+{
+"map": "dark_fog",
+"monster": "Nocturne Wraith",
+"level": 72,
+"boss": false,
+"rate": 0.064
+},
+{
+"map": "dark_fog",
+"monster": "Plaguefang Hound",
+"level": 78,
+"boss": false,
+"rate": 0.064
+},
+{
+"map": "dark_fog",
+"monster": "Abyss Veil Cultist",
+"level": 86,
+"boss": false,
+"rate": 0.24
+},
+{
+"map": "dark_fog",
+"monster": "Morthane, Nocturne Reaper",
+"level": 90,
+"boss": true,
+"rate": 3.08
+}
+]
+},
+"abyss_veil_sigil": {
+"name": "ตราลัทธิม่านอเวจี",
+"sources": [
+{
+"map": "dark_fog",
+"monster": "Abyss Veil Cultist",
+"level": 86,
+"boss": false,
+"rate": 0.08
+},
+{
+"map": "dark_fog",
+"monster": "Morthane, Nocturne Reaper",
+"level": 90,
+"boss": true,
+"rate": 0.72
+}
+]
+},
+"dread_knight_crest": {
+"name": "ตราอัศวินมรณะ",
+"sources": [
+{
+"map": "death_valley",
+"monster": "Dread Abyss Knight",
+"level": 99,
+"boss": false,
+"rate": 0.08
+},
+{
+"map": "death_valley",
+"monster": "Gorath, Doom Colossus",
+"level": 99,
+"boss": true,
+"rate": 0.72
+}
+]
+},
+"bloodfire_ember": {
+"name": "ถ่านเพลิงโลหิต",
+"sources": [
+{
+"map": "death_valley",
+"monster": "Gravebone Scorpion",
+"level": 92,
+"boss": false,
+"rate": 0.064
+},
+{
+"map": "death_valley",
+"monster": "Bloodwing Gargoyle",
+"level": 96,
+"boss": false,
+"rate": 0.064
+},
+{
+"map": "death_valley",
+"monster": "Dread Abyss Knight",
+"level": 99,
+"boss": false,
+"rate": 0.24
+},
+{
+"map": "death_valley",
+"monster": "Gorath, Doom Colossus",
+"level": 99,
+"boss": true,
+"rate": 3.08
+}
+]
+},
+"nocturne_mist_crystal": {
+"name": "ผลึกหมอกรัตติกาล",
+"sources": [
+{
+"map": "dark_fog",
+"monster": "Nocturne Wraith",
+"level": 72,
+"boss": false,
+"rate": 0.21599999999999997
+},
+{
+"map": "dark_fog",
+"monster": "Plaguefang Hound",
+"level": 78,
+"boss": false,
+"rate": 0.21599999999999997
+},
+{
+"map": "dark_fog",
+"monster": "Abyss Veil Cultist",
+"level": 86,
+"boss": false,
+"rate": 0.576
+},
+{
+"map": "dark_fog",
+"monster": "Morthane, Nocturne Reaper",
+"level": 90,
+"boss": true,
+"rate": 7.92
+}
+]
+},
+"gravebone_shard": {
+"name": "เศษกระดูกหุบมรณะ",
+"sources": [
+{
+"map": "death_valley",
+"monster": "Gravebone Scorpion",
+"level": 92,
+"boss": false,
+"rate": 0.21599999999999997
+},
+{
+"map": "death_valley",
+"monster": "Bloodwing Gargoyle",
+"level": 96,
+"boss": false,
+"rate": 0.21599999999999997
+},
+{
+"map": "death_valley",
+"monster": "Dread Abyss Knight",
+"level": 99,
+"boss": false,
+"rate": 0.576
+},
+{
+"map": "death_valley",
+"monster": "Gorath, Doom Colossus",
+"level": 99,
+"boss": true,
+"rate": 7.92
+}
+]
+}
+},
+"boss_names": {
+"origin": "Elderroot, Ancient Treant",
+"harbor": "Abyss Captain Kraken",
+"lava": "Infernal Magma Titan",
+"snow": "Frost King Ymir",
+"jungle": "Viridrax, Emerald Hydra",
+"dark_fog": "Morthane, Nocturne Reaper",
+"death_valley": "Gorath, Doom Colossus",
+"spirit_lake": "Miralune, Spirit Leviathan",
+"abandoned_mine": "Ferrumax, Mine Colossus",
+"ruined_castle": "Vhalzor, The Ruined King"
+},
+"mobs": {
+"origin": [
+{
+"name": "Moss Slime",
+"level": 2
+},
+{
+"name": "Greyfang Wolf",
+"level": 7
+},
+{
+"name": "Goblin Scout",
+"level": 12
+}
+],
+"harbor": [
+{
+"name": "Corsair Raider",
+"level": 17
+},
+{
+"name": "Tide Wisp",
+"level": 19
+}
+],
+"lava": [
+{
+"name": "Magma Fist",
+"level": 25
+}
+],
+"snow": [
+{
+"name": "Icefang Wolf",
+"level": 34
+}
+],
+"jungle": [
+{
+"name": "Venomscale Raptor",
+"level": 52
+},
+{
+"name": "Orchid Reaper Mantis",
+"level": 58
+},
+{
+"name": "Ancient Moss Ape",
+"level": 66
+}
+],
+"dark_fog": [
+{
+"name": "Nocturne Wraith",
+"level": 72
+},
+{
+"name": "Plaguefang Hound",
+"level": 78
+},
+{
+"name": "Abyss Veil Cultist",
+"level": 86
+}
+],
+"death_valley": [
+{
+"name": "Gravebone Scorpion",
+"level": 92
+},
+{
+"name": "Bloodwing Gargoyle",
+"level": 96
+},
+{
+"name": "Dread Abyss Knight",
+"level": 99
+}
+],
+"spirit_lake": [
+{
+"name": "Moonfin Nymph",
+"level": 102
+},
+{
+"name": "Crystal Kelpie",
+"level": 110
+},
+{
+"name": "Lotus Guardian",
+"level": 118
+}
+],
+"abandoned_mine": [
+{
+"name": "Prismatic Ore Crawler",
+"level": 122
+},
+{
+"name": "Rustbound Golem",
+"level": 130
+},
+{
+"name": "Lantern Mine Wraith",
+"level": 138
+}
+],
+"ruined_castle": [
+{
+"name": "Cursed Castle Squire",
+"level": 142
+},
+{
+"name": "Royal Blood Gargoyle",
+"level": 146
+},
+{
+"name": "Ruined Arcane Sentinel",
+"level": 149
+}
+]
+}
+}

@@ -1,0 +1,308 @@
+"""อ่านหน้าเกมและกดปุ่มผ่านหน้าจอ ทุกการกดผ่าน _act() เพื่อเคารพปุ่ม 'เจ้าของใช้จอ'"""
+import math
+import time
+from playwright.sync_api import Error as PWError
+from logic import MAPS, map_id, parse_countdown
+
+INIT = """
+(() => { if (window.__eb) return;
+  window.__eb = {bot: 0, ownerAt: 0};
+  const mark = e => { if (e.isTrusted && !window.__eb.bot) window.__eb.ownerAt = Date.now(); };
+  for (const t of ['pointerdown','keydown','wheel']) window.addEventListener(t, mark, {capture:true, passive:true});
+})()
+"""
+
+SNAP = r"""
+() => {
+  const $ = s => document.querySelector(s), t = s => ($(s)?.textContent || '').trim();
+  const num = s => { const v = t(s).replace(/[^\d]/g,''); return v ? +v : null; };
+  const on = s => !!$(s)?.classList.contains('active');
+  const slot = n => { const e = $(`[data-action="skill-${n}"][data-potion-pick]`) || $(`.skill.s${n}[data-qty]`); return e ? +e.dataset.qty : null; };
+  const board = {}, mvp = {};
+  document.querySelectorAll('#modal-layer [data-boss-countdown]').forEach(e => board[e.dataset.bossCountdown] = e.textContent.trim());
+  document.querySelectorAll('#modal-layer [data-boss-mvp]').forEach(e => mvp[e.dataset.bossMvp] = e.textContent.trim());
+  const pos = t('#coords').match(/X:(\d+) Y:(\d+)/), ch = t('#map-channel').match(/CH\s*(\d+)/), body = document.body.innerText;
+  return { ready: !!$('#gold') && !!$('#auto-battle') && !!pos && $('#auto-battle').getClientRects().length > 0,
+    map: t('#map-name'), pos: pos ? [+pos[1], +pos[2]] : null, channel: ch ? +ch[1] : null,
+    gold: num('#gold'), hp: t('#hp-text'), hpPotions: slot(4), mpPotions: slot(5),
+    auto: on('#auto-battle'), autoPotion: on('#auto-potion'), autoLoot: on('#auto-loot'),
+    modal: ($('#modal-layer')?.childElementCount || 0) > 0, asleep: document.body.classList.contains('eo-power-save'),
+    board, mvp, dead: /FIELD BOSS DEFEATED/.test(body), replaced: /เกมเปิดอยู่บนหน้าจออื่น|เข้าสู่ระบบจากหน้าจอใหม่/.test(body),
+    login: !!$('#login-form'), typed: !!($('#login-username')?.value || $('#login-password')?.value),
+    hall: [...document.querySelectorAll('[data-enter-character]')].map(e => e.dataset.enterCharacter), retry: !!$('#retry-character-server'),
+    slot: (() => { try { return sessionStorage.getItem('eo_hall_pick') || ''; } catch { return ''; } })(),
+    iWon: /คุณคือ MVP/.test(body),
+    bossTimer: t('#boss-timer'), idle: window.__eb ? (Date.now() - window.__eb.ownerAt) / 1000 : 1e9 };
+}
+"""
+
+BAG = """() => { const o = {}; document.querySelectorAll('#modal-layer article.item-slot').forEach(e => {
+  const n = (e.getAttribute('aria-label') || '').trim(); if (!n) return;
+  const q = (e.innerText.match(/^[\\d,]+$/m) || ['1'])[0]; o[n] = (o[n] || 0) + +q.replace(/,/g, ''); }); return o; }"""
+
+
+class Interrupted(Exception):
+    """เจ้าของใช้จอ หรือกดหยุด"""
+
+
+class GameError(Exception):
+    """ทำขั้นตอนไม่สำเร็จ"""
+
+
+class Game:
+    def __init__(self, page, allowed, log=print, owner_idle=30):
+        self.page, self._allowed, self.log, self.owner_idle = page, allowed, log, owner_idle
+
+    def allowed(self):
+        """หยุดทันทีถ้ากดปุ่มใช้จอ หรือเพิ่งมีคนคลิกในหน้าเกมเอง"""
+        self._allowed()
+        if self.page.evaluate("() => window.__eb ? (Date.now() - window.__eb.ownerAt) / 1000 : 1e9") < self.owner_idle:
+            raise Interrupted("owner")
+
+    def forget_owner(self):
+        self.page.evaluate("() => { window.__eb && (window.__eb.ownerAt = 0) }")
+
+    # ---------- พื้นฐาน ----------
+    def snap(self):
+        return self.page.evaluate(SNAP)
+
+    def pause(self, sec):
+        end = time.time() + sec
+        while True:
+            self.allowed()
+            left = end - time.time()
+            if left <= 0:
+                return
+            self.page.wait_for_timeout(min(left, 0.25) * 1000)
+
+    def _act(self, fn):
+        self.allowed()
+        self.page.evaluate("() => { window.__eb && (window.__eb.bot = 1) }")
+        try:
+            return fn()
+        finally:
+            self.page.evaluate("() => { window.__eb && (window.__eb.bot = 0) }")
+
+    def click(self, selector, timeout=4000, force=False):
+        loc = self.page.locator(selector).locator("visible=true").first
+        self._act(lambda: loc.click(timeout=timeout, force=force))
+
+    def key(self, k):
+        self._act(lambda: self.page.keyboard.press(k))
+
+    def wait(self, test, timeout, every=0.15):
+        end = time.time() + timeout
+        while time.time() < end:
+            s = self.snap()
+            if test(s):
+                return s
+            self.pause(every)
+        return None
+
+    # ---------- หน้าต่างในเกม ----------
+    def wake(self):
+        if self.snap()["asleep"]:
+            self.click(".power-save", force=True)
+            self.pause(0.5)
+
+    def close(self):
+        for _ in range(3):
+            if not self.snap()["modal"]:
+                return
+            self.key("Escape")
+            self.pause(0.4)
+        if self.snap()["modal"]:
+            raise GameError("ปิดหน้าต่างในเกมไม่ได้")
+
+    def open(self, window, proof):
+        self.wake()
+        if self.page.locator(proof).count():
+            return
+        self.close()
+        self.click(f'[data-window="{window}"]')
+        self.page.wait_for_selector(proof, state="attached", timeout=5000)
+
+    def board(self):
+        self.open("boss", "#modal-layer [data-boss-countdown]")
+        s = self.wait(lambda s: s["board"] and not all("SYNC" in v for v in s["board"].values()), 5)
+        if not s:
+            raise GameError("อ่านกระดานบอสไม่ได้")
+        return s
+
+    def bag(self):
+        self.open("inventory", "#modal-layer article.item-slot")
+        items = self.page.evaluate(BAG)
+        self.close()
+        return items
+
+    def set_auto(self, on):
+        for _ in range(3):
+            if self.snap()["auto"] == on:
+                return
+            self.click("#auto-battle")
+            if self.wait(lambda s: s["auto"] == on, 2):
+                return
+        raise GameError("สลับ AUTO ไม่ได้")
+
+    def set_targets(self, boss, only=()):
+        """ติ๊กเป้าหมาย AUTO ของแมพที่ยืนอยู่ only=รายชื่อมอนที่จะตี ถ้าไม่ใส่จะแค่เพิ่มบอสให้"""
+        self.open("settings", '[data-settings-tab="combat"]')
+        self.click('[data-settings-tab="combat"]')
+        self.pause(0.4)
+        read = """() => Object.fromEntries([...document.querySelectorAll('[data-auto-monster]')].map(e => [e.value, e.checked]))"""
+        now = self.page.evaluate(read)
+        lost = [n for n in only if n not in now]
+        if lost or not now:
+            self.close()
+            raise GameError(f"ไม่มี {', '.join(lost) or 'รายชื่อมอน'} ในหน้าเป้าหมาย AUTO")
+        want = {n: n in only or n == boss if only else (on or n == boss) for n, on in now.items()}
+        for name, on in want.items():
+            if now[name] != on:
+                box = self.page.locator(f'label:has([data-auto-monster][value="{name}"])').first
+                self._act(lambda: box.click(timeout=3000))
+                self.pause(0.2)
+        toggle = self.page.locator("#auto-target-boss")
+        if toggle.count() and not toggle.is_checked():
+            self.click("label:has(#auto-target-boss)")
+            self.pause(0.2)
+        done = self.page.evaluate(read)
+        self.close()
+        if done != want:
+            raise GameError("ตั้งเป้าหมาย AUTO ไม่สำเร็จ")
+
+    # ---------- เข้าเกม ----------
+    def enter(self, slot):
+        self.click(f'[data-pick-slot="{slot}"]')
+        self.pause(0.5)
+        self.click(f'[data-enter-character="{slot}"]')
+
+    def load(self, url):
+        self._act(lambda: self.page.goto(url, wait_until="domcontentloaded", timeout=30000))
+
+    # ---------- เดินทาง ----------
+    def warp(self, target):
+        if map_id(self.snap()["map"]) == target:
+            return
+        self.set_auto(False)
+        for attempt in range(2):
+            self.open("map", f'[data-atlas-node="{target}"]')
+            warp, travel = f'[data-map-warp="{target}"]', f'[data-map-travel="{target}"]'
+            node = self.page.locator(f'[data-atlas-node="{target}"]').first
+            self._act(lambda: node.click(force=True, timeout=4000))
+            self.pause(0.5)
+            if not self.page.locator(f"{warp}, {travel}").count():
+                self._act(lambda: node.press("Enter", timeout=4000))
+                self.pause(0.5)
+            if self.page.locator(warp).count():
+                self.click(warp)
+                limit = 25
+            elif self.page.locator(travel).count():
+                self.log(f"วาร์ปตรงไป{MAPS[target]}ไม่ได้ (ต้องมี Premium) จึงเดินไปแทน")
+                self.click(travel)
+                limit = 240
+            else:
+                self.close()
+                raise GameError(f"ไปแมพ{MAPS[target]}ไม่ได้ ตัวละครอาจยังไม่ปลดล็อก")
+            if self.wait(lambda s: s["ready"] and map_id(s["map"]) == target, limit, 0.3):
+                self.pause(1.5)
+                self.close()
+                return
+            self.close()
+        raise GameError(f"วาร์ปไป{MAPS[target]}ไม่สำเร็จ")
+
+    def step(self, dx, dy, radius):
+        """คลิกพื้นรอบตัวละคร โดยเลี่ยงจุดที่มีเมนูบัง"""
+        vp = self.page.viewport_size
+        cx, cy = vp["width"] / 2, vp["height"] / 2
+        for r in (radius, radius * .75, radius * .5):
+            x, y = cx + dx * r, cy + dy * r
+            if self.page.evaluate("([x,y]) => document.elementFromPoint(x,y)?.tagName === 'CANVAS'", [x, y]):
+                self._act(lambda: self.page.mouse.click(x, y))
+                return True
+        return False
+
+    def walk_to(self, x, y, near, deadline):
+        """เดินไปหาพิกัด ถ้าติดสิ่งกีดขวางจะลองเบี่ยงซ้ายขวา"""
+        turns, stuck, last = (0, -35, 35, -70, 70, -110, 110), 0, None
+        while time.time() < deadline:
+            pos = self.snap()["pos"]
+            if not pos:
+                raise GameError("อ่านพิกัดไม่ได้")
+            d = math.hypot(x - pos[0], y - pos[1])
+            if d <= near:
+                return True
+            stuck = stuck + 1 if last and math.dist(pos, last) < 25 else max(0, stuck - 1)
+            last = pos
+            a = math.atan2(y - pos[1], x - pos[0]) + math.radians(turns[stuck % len(turns)])
+            self.step(math.cos(a), math.sin(a), max(60, min(300, d * .7)))
+            self.pause(0.8 if d < 400 else 1.6)
+        return False
+
+    # ---------- บอส ----------
+    def run_to_boss(self, target):
+        self.board()
+        self.click(f'[data-boss-route="{target}"]')
+
+    # ---------- ร้านในเมือง ----------
+    SHOP, BLESS = (1520, 600), (1060, 600)      # คนขายยา กับคนให้พร ทุกเมืองธาตุใช้จุดเดียวกัน
+
+    def talk(self, spot, proof, who):
+        for _ in range(3):
+            self.walk_to(*spot, 90, time.time() + 40)
+            self.key("e")
+            try:
+                self.page.wait_for_selector(proof, timeout=2500)
+                return
+            except PWError:
+                self.close()
+        raise GameError(f"หา{who}ไม่เจอ")
+
+    def open_shop(self):
+        self.talk(self.SHOP, "#modal-layer .svc-shop", "คนขายยา")
+
+    def open_blessing(self):
+        self.talk(self.BLESS, "#modal-layer .svc-town", "คนให้พรเมือง")
+        self.click('#modal-layer [data-service-tab="bless"]')
+        self.page.wait_for_selector("#modal-layer [data-town-bless]", timeout=4000)
+
+    def blessing_left(self):
+        """วินาทีที่เหลือของพรที่ใช้อยู่ ไม่มี = 0"""
+        t = self.page.evaluate("() => document.querySelector('#modal-layer [data-bless-left]')?.textContent || ''")
+        return parse_countdown(t) or 0
+
+    def buy_blessing(self):
+        self.click("#modal-layer [data-town-bless]")
+        end = time.time() + 6
+        while time.time() < end:
+            if self.blessing_left() > 1700:
+                return
+            self.pause(0.3)
+        raise GameError("กดรับพรแล้วไม่ได้พร")
+
+    def potion_price(self, item):
+        self.click(f'#modal-layer [data-potion-pick="{item}"]')
+        self.pause(0.4)
+        box = self.page.locator('#modal-layer [data-qty-input="buy"]')
+        self._act(lambda: box.fill("1", timeout=3000))
+        self.pause(0.3)
+        text = self.page.locator("#modal-layer [data-buy-total]").inner_text()
+        digits = "".join(c for c in text if c.isdigit())
+        if not digits:
+            raise GameError("อ่านราคายาไม่ได้")
+        return int(digits)
+
+    def buy_potion(self, item, qty, slot_key):
+        """ซื้อเฉพาะปุ่ม data-potion-buy ซึ่งใช้ Gold เท่านั้น"""
+        before = self.snap()[slot_key] or 0
+        box = self.page.locator('#modal-layer [data-qty-input="buy"]')
+        self._act(lambda: box.fill(str(qty), timeout=3000))
+        self.pause(0.3)
+        if int(box.input_value()) != qty:
+            raise GameError("ใส่จำนวนยาไม่ตรง จึงไม่ซื้อ")
+        self.click(f'#modal-layer [data-potion-buy="{item}"]')
+        self.pause(0.6)
+        ok = self.page.get_by_role("button", name="ซื้อเลย", exact=True)
+        if ok.count():
+            self._act(lambda: ok.first.click(timeout=3000))
+        if not self.wait(lambda s: (s[slot_key] or 0) > before, 5):
+            raise GameError("กดซื้อแล้วจำนวนยาไม่เพิ่ม")
