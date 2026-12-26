@@ -36,7 +36,7 @@ def touch(pg, ctl, st, t, lines):
 def change(pg, ctl, st, t, lines):
     if t > 6 and "a" not in st: st["a"] = 1; ctl.new_cfg = {**CFG, "farm_map": "dark_fog", "bosses": ["snow"]}
 RING = {**CFG, "farm_mode": "material", "bosses": ["snow", "dark_fog"]}
-C = {"bless": {**CFG, "blessing": "town_light"}, "bless_active": {**CFG, "blessing": "town_light"}, "bless_poor": {**CFG, "blessing": "town_light"},
+C = {**{k: {**CFG, "blessing": "town_light"} for k in ("bless", "bless_active", "bless_keep", "bless_poor", "bless_touch")},
      "mat_fog": {**RING, "craft": ["warlord_ancient_ring"]}, "mat_done": {**RING, "craft": ["warlord_ancient_ring"]},
      "mobs": {**CFG, "farm_mobs": ["Gravebone Scorpion", "Dread Abyss Knight"]}}
 def at(sec, js):
@@ -55,8 +55,10 @@ def resize(pg, ctl, st, t, lines):
     if t > 11 and "r2" not in st: st["r2"] = win()
 CASES = [
  ("bless", "0", "G.bless&&G.map==='death_valley'&&G.auto&&G.gold>971000", lambda g, l, s, c: g["log"].count("bless town_light") == 1 and any("รับบัฟ Gold +10%" in x for x in l), 35),
- ("bless_active", "G.bless=Date.now()+1200e3", "G.log.includes('go town_light')&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: "bless town_light" not in g["log"] and any("เหลือ 19 นาที" in x for x in l), 35),
- ("bless_poor", "G.gold=520000", "G.log.includes('go town_light')&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: "bless town_light" not in g["log"] and any("ไม่ได้รับบัฟ" in x for x in l), 35),
+ ("bless_active", "G.bless=Date.now()+9e3;G.blessTown='fire'", "G.bless>Date.now()+1e6&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("bless town_light") == 1 and any("ยังมีบัฟ ATK" in x for x in l), 45),
+ ("bless_keep", "G.bless=Date.now()+1200e3", "false", lambda g, l, s, c: "go town_light" not in g["log"], 14),
+ ("bless_poor", "G.gold=520000", "false", lambda g, l, s, c: "go town_light" not in g["log"] and any("ยังไม่ไปรับบัฟ" in x for x in l), 14),
+ ("bless_touch", "G.touch=1;G.lag=1", "G.bless&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("bless town_light") == 1 and "ทำต่อ" in l, 55),
  ("reset_screen", "0", "false", lambda g, l, s, c: s["small"]["width"] == 700 and s["min"]["windowState"] == "minimized" and s["r1"] == s["home"] == s["r2"] and g["loads"] == 0 and sum("คืนขนาดหน้าจอเริ่มต้น" in x for x in l) == 2, 13),
  ("mat_fog", "0", "G.map==='dark_fog'&&G.auto&&G.gold>1002000", lambda g, l, s, c: g["targets"]["dark_fog"] == ["Abyss Veil Cultist", "Morthane, Nocturne Reaper"] and any("ยังขาด" in x for x in l) and any("Viridrax แต่ยังไม่ได้ติ๊ก" in x for x in l) and any("ต้องหาเอง: Ring Forge Stone" in x for x in l), 25),
  ("mat_done", "G.bag={'ผลึกหมอกรัตติกาล':9,'ดวงวิญญาณภูตหมอก':3,'Glacial Sigil':1,'Ring Forge Stone':2};G.chest=1", "G.map==='death_valley'&&G.auto&&G.gold>1002000", lambda g, l, s, c: any("วัตถุดิบครบ" in x for x in l), 20),

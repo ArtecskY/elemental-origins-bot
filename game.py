@@ -32,6 +32,8 @@ SNAP = r"""
     hall: [...document.querySelectorAll('[data-enter-character]')].map(e => e.dataset.enterCharacter), retry: !!$('#retry-character-server'),
     slot: (() => { try { return sessionStorage.getItem('eo_hall_pick') || ''; } catch { return ''; } })(),
     iWon: /คุณคือ MVP/.test(body),
+    bless: (() => { const e = $('#active-buffs [data-buff^="town-"]');
+      return e ? {town: 'town_' + e.dataset.buff.slice(5), left: e.querySelector('.bb-time')?.textContent || ''} : null; })(),
     bossTimer: t('#boss-timer'), idle: window.__eb ? (Date.now() - window.__eb.ownerAt) / 1000 : 1e9 };
 }
 """
@@ -271,12 +273,13 @@ class Game:
         return parse_countdown(t) or 0
 
     def buy_blessing(self):
-        self.click("#modal-layer [data-town-bless]")
-        end = time.time() + 6
-        while time.time() < end:
-            if self.blessing_left() > 1700:
-                return
-            self.pause(0.3)
+        for _ in range(3):                      # กดซ้ำเฉพาะตอนที่ยังไม่มีพร จึงไม่เสียทองสองรอบ
+            self.click("#modal-layer [data-town-bless]")
+            end = time.time() + 4
+            while time.time() < end:
+                if self.blessing_left() > 0 or self.snap()["bless"]:
+                    return
+                self.pause(0.3)
         raise GameError("กดรับพรแล้วไม่ได้พร")
 
     def potion_price(self, item):

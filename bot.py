@@ -10,7 +10,7 @@ from playwright.sync_api import Error as PWError, sync_playwright
 
 import update
 from game import INIT, Game, GameError, Interrupted
-from logic import (BLESSINGS, BOSS_MAPS, BOSS_NAMES, DEFAULT, MAPS, MATERIALS, FarmWatch, Schedule, best_farm, describe,
+from logic import (BLESSINGS, BOSS_MAPS, parse_countdown, BOSS_NAMES, DEFAULT, MAPS, MATERIALS, FarmWatch, Schedule, best_farm, describe,
                    map_id, missing, needed_bosses, plan_purchase)
 
 HERE = Path(__file__).parent
@@ -82,6 +82,7 @@ class Bot:
         self.sched = Schedule(cfg["bosses"])
         self.watch = FarmWatch(cfg["stuck_seconds"])
         self.shop_after = self.bless_after = 0
+        self.bless_other = None
         self.farm_map, self.mobs = cfg["farm_map"], tuple(cfg["farm_mobs"])
         self.bag_at, self.told = 0, None
         self.targets = {}            # แมพ -> เป้าหมาย AUTO ที่ตั้งแล้ว
@@ -235,7 +236,7 @@ class Bot:
         free = nxt[1] - time.time() - lead if nxt else 999
         if self.need_potions(free):
             return self.buy_potions()
-        if self.cfg["blessing"] and time.time() >= self.bless_after and free > 150:
+        if self.cfg["blessing"] and time.time() >= self.bless_after and free > 90 and self.need_blessing():
             return self.get_blessing()
         self.farm()
 
@@ -429,25 +430,44 @@ class Bot:
 
 
     # ---------- บัฟเมือง ----------
+    def need_blessing(self):
+        """ดูไอคอนบัฟบนจอก่อน จะไปเมืองเฉพาะตอนที่ไม่มีพรเมืองและทองพอ"""
+        s, town, now = self.game.snap(), self.cfg["blessing"], time.time()
+        what, price = BLESSINGS[town]
+        if s["bless"]:
+            left, have = parse_countdown(s["bless"]["left"]) or 60, s["bless"]["town"]
+            self.bless_after = now + min(left + 1, 60)
+            if have != town and self.bless_other != have:
+                self.bless_other = have
+                self.ctl.log(f"ยังมีบัฟ {BLESSINGS.get(have, (have,))[0]} เหลือ {left // 60} นาที หมดแล้วจะไปรับ {what}")
+            return False
+        self.bless_other = None
+        keep = self.cfg["potions"]["keep_gold"]
+        if s["gold"] is not None and s["gold"] - price < keep:
+            self.bless_after = now + 600
+            self.ctl.log(f"ยังไม่ไปรับบัฟ {what} ราคา {price:,} G เพราะตั้งให้เหลือทอง {keep:,} G", True)
+            return False
+        return True
+
     def get_blessing(self):
-        """รับพรเมื่อของเดิมหมดเท่านั้น จึงไม่ทับพรที่ยังเหลือเวลา"""
         g, town = self.game, self.cfg["blessing"]
         what, price = BLESSINGS[town]
-        self.bless_after = time.time() + 600     # ถ้าไม่สำเร็จให้เว้นก่อนลองใหม่
         self.ctl.status = "ไปรับบัฟเมือง"
-        g.warp(town)
-        g.open_blessing()
-        left = g.blessing_left()
-        if left > 0:
-            self.ctl.log(f"ยังมีพรเมืองเหลือ {left // 60} นาที รอหมดก่อนค่อยรับใหม่")
-            self.bless_after = time.time() + left + 5
-        elif (g.snap()["gold"] or 0) - price < self.cfg["potions"]["keep_gold"]:
-            self.ctl.log(f"ไม่ได้รับบัฟ {what} เพราะทองจะเหลือต่ำกว่าที่ตั้งไว้", True)
-            self.bless_after = time.time() + 1800
-        else:
-            g.buy_blessing()
-            self.bless_after = time.time() + 1800
-            self.ctl.log(f"รับบัฟ {what} จาก{MAPS[town]} {price:,} G")
+        self.ctl.log(f"ไปรับบัฟ {what} ที่{MAPS[town]}")
+        try:                                     # ถ้าเจ้าของแตะจอระหว่างนี้ จะกลับมารับต่อทันทีที่ว่าง
+            g.warp(town)
+            g.open_blessing()
+            left = g.blessing_left()
+            if left > 0:
+                self.ctl.log(f"ยังมีพรเมืองเหลือ {left // 60} นาที รอหมดก่อนค่อยรับใหม่")
+            else:
+                g.buy_blessing()
+                left = 1800
+                self.ctl.log(f"รับบัฟ {what} แล้ว จ่าย {price:,} G")
+            self.bless_after = time.time() + min(left + 1, 60) if g.snap()["bless"] else time.time() + left
+        except (GameError, PWError):
+            self.bless_after = time.time() + 180
+            raise
         g.close()
 
 

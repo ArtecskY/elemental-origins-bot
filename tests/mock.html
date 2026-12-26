@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf8"><body style="margin:0"><canvas id="cv" width="1280" height="800" style="position:absolute;left:0;top:0"></canvas>
-<div id="hud" style="position:absolute;top:0;left:0;background:#ccc"><b id="gold">1,000,000</b> <b id="map-name">หุบเขามรณะ</b> <span id="coords">X:280 Y:1440</span>
+<div id="hud" style="position:absolute;top:0;left:0;background:#ccc"><b id="gold">1,000,000</b> <b id="map-name">หุบเขามรณะ</b> <span id="coords">X:280 Y:1440</span><i id="active-buffs"></i>
 <button id="map-channel">CH 3 · PK</button><b id="hp-text">4000 / 4618</b><small id="boss-timer"></small>
 <button data-window="settings">set</button><button data-window="boss">boss</button><button data-window="map">map</button><button data-window="inventory">bag</button>
 <button id="auto-battle">AUTO</button><button id="auto-potion" class="active">P</button><button id="auto-loot" class="active">L</button>
@@ -41,8 +41,8 @@ function shop(pick='potion_large',q=1){L.innerHTML=`<div class="svc-shop"><butto
  const i=L.querySelector('input');i.oninput=()=>L.querySelector('[data-buy-total]').textContent=(P[pick]*i.value).toLocaleString();
  L.querySelector('[data-potion-buy]').onclick=()=>{const n=+i.value,c=n*P[pick];const d=()=>{G.gold-=c;G.buys.push([pick,n]);pick==='potion_large'?G.hp+=n:G.mp+=n;shop(pick)};
   if(c>=1e5){const b=document.createElement('button');b.textContent='ซื้อเลย';b.onclick=d;L.append(b)}else d()}}
-G.bless=0;const clock=()=>{const s=Math.ceil((G.bless-Date.now())/1000);return s>0?`<span data-bless-left>${s/60|0}:${String(s%60).padStart(2,'0')}</span>`:''};
-function town(tab){L.innerHTML='<div class="svc-town"><button data-service-tab="goods">ของ</button><button data-service-tab="bless">พร</button>'+(tab?clock()+'<button data-town-bless>รับพร</button>':'')+'</div>';L.querySelector('[data-service-tab=bless]').onclick=()=>town(1);
- if(tab)L.querySelector('[data-town-bless]').onclick=()=>{G.gold-=30000;G.bless=Date.now()+1800e3;G.log.push('bless '+G.map);town(1)}}
+G.bless=0;G.blessTown='light';setInterval(()=>{const s=Math.ceil((G.bless-Date.now())/1000);document.getElementById('active-buffs').innerHTML=s>0?`<button data-buff="town-${G.blessTown}"><b class="bb-time">${s/60|0}:${String(s%60).padStart(2,'0')}</b></button>`:''},200);const clock=()=>{const s=Math.ceil((G.bless-Date.now())/1000);return s>0?`<span data-bless-left>${s/60|0}:${String(s%60).padStart(2,'0')}</span>`:''};
+function town(tab){if(G.touch){G.touch=0;window.__eb.ownerAt=Date.now()}L.innerHTML='<div class="svc-town"><button data-service-tab="goods">ของ</button><button data-service-tab="bless">พร</button>'+(tab?clock()+'<button data-town-bless>รับพร</button>':'')+'</div>';L.querySelector('[data-service-tab=bless]').onclick=()=>town(1);
+ if(tab)L.querySelector('[data-town-bless]').onclick=()=>{if(G.lag-->0)return;G.gold-=30000;G.bless=Date.now()+1800e3;G.log.push('bless '+G.map);town(1)}}
 addEventListener('keydown',e=>{if(e.key==='e'&&/town/.test(G.map)&&Math.hypot(G.x-1060,G.y-600)<150)town();if(e.key==='Escape')L.innerHTML='';if(e.key==='e'&&G.map==='town_dark'&&Math.hypot(G.x-1520,G.y-600)<150)shop()});paint();
 </script>
