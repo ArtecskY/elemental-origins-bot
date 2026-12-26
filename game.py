@@ -275,9 +275,17 @@ class Game:
         return False
 
     # ---------- บอส ----------
-    def run_to_boss(self, target):
-        self.board()
-        self.click(f'[data-boss-route="{target}"]')
+    def run_to_boss(self, target, limit=15):
+        """กดวิ่งหาบอสบนกระดานที่เปิดอยู่ ซ้ำจนหน้าต่างปิด
+        กระดานขึ้น ACTIVE ก่อนเกมรู้พิกัดบอสได้ ช่วงนั้นกดแล้วเกมไม่ทำอะไรและหน้าต่างค้าง"""
+        end = time.time() + limit
+        while time.time() < end:
+            self.click(f'[data-boss-route="{target}"]')
+            self.pause(0.25)
+            if not self.snap()["modal"]:
+                return True
+        self.close()
+        return False
 
     # ---------- ร้านในเมือง ----------
     SHOP, BLESS = (1520, 600), (1060, 600)      # คนขายยา กับคนให้พร ทุกเมืองธาตุใช้จุดเดียวกัน

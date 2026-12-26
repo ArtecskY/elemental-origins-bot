@@ -1,9 +1,9 @@
 {
- "version": "2.3",
- "released": "2026-12-27 04:31",
+ "version": "2.4",
+ "released": "2026-12-27 04:48",
  "files": {
-  "bot.py": "564b7fb1f07750182cc4be0ceb857907dd6cd71f4677cdb72382a25be5c0ad0e",
-  "game.py": "3a4bfbb73ae49b1f9460b42282eaec73f2be1de71a1c0f50322d1e6f4a4f4050",
+  "bot.py": "bf43908b1497a56f61454a4b7f215ec6207e0fef52dd5d65fc316316777c7e2a",
+  "game.py": "3dbd93227b9a3f9acbb557d653a4cbcdbf5e312879802588c3a39b8cbbc36d1e",
   "logic.py": "4fa8aecf9613da2455ebf7cb2f6c4ad206a7ad57e22471464096985a2d190a7a",
   "ui.py": "abb4fb9181442e58d2bb75f67dadc4f553f8b52a8ef7f8bb2ae36151d26d0393",
   "update.py": "a03ed2865217b0afb23b94d1ef91b5d045535d1ebf7b52321ec5066d661d25cc",

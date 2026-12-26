@@ -295,9 +295,10 @@ class Bot:
             self.sched.skip(m, time.time() + 60)
             self.ctl.log(f"{name} ยังไม่เกิดตามเวลา")
             return
-        g.pause(0.4)
-        g.click(f'[data-boss-route="{m}"]')
+        g.pause(0.2)
         self.ctl.status = f"ตี {name}"
+        if not g.run_to_boss(m):
+            self.ctl.log(f"{name} เกิดแล้วแต่เกมยังไม่บอกพิกัด จะลองใหม่")
         won = self.fight(m)
         g.pause(5)                       # รอเก็บของ
         after = g.bag()
@@ -376,7 +377,7 @@ class Bot:
                 if "ACTIVE" not in b:
                     g.close()
                     return False
-                g.click(f'[data-boss-route="{m}"]')
+                g.run_to_boss(m)
                 pressed = time.time()
             g.pause(0.2)
         return None
