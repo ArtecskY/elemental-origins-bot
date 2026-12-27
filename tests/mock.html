@@ -4,6 +4,7 @@
 <button data-window="settings">set</button><button data-window="boss">boss</button><button data-window="map">map</button><button data-window="inventory">bag</button>
 <button id="auto-battle">AUTO</button><button id="auto-potion" class="active">P</button><button id="auto-loot" class="active">L</button>
 <button class="skill s4" data-action="skill-4" data-potion-pick="1" data-qty="400">HP</button><button class="skill s5" data-action="skill-5" data-potion-pick="1" data-qty="400">MP</button></div>
+<form id="chat-form" style="position:absolute;top:860px" onsubmit="return false"><input id="chat-input"></form>
 <div id="msg" style="position:absolute;top:60px"></div><div id="modal-layer" style="position:absolute;top:100px;left:300px;background:#eee"></div>
 <script>
 const M={capital:'นครหลวงแห่งธาตุ',town_dark:'เมืองรัตติกาล',town_light:'เมืองประภา',jungle:'ป่าดงดิบ',death_valley:'หุบเขามรณะ',dark_fog:'หมอกมืดมรณะ',snow:'ภูเขาหิมะ'};
@@ -46,4 +47,13 @@ G.bless=0;G.blessTown='light';setInterval(()=>{const s=Math.ceil((G.bless-Date.n
 function town(tab){if(G.touch){G.touch=0;window.__eb.ownerAt=Date.now()}L.innerHTML='<div class="svc-town"><button data-service-tab="goods">ของ</button><button data-service-tab="bless">พร</button>'+(tab?clock()+'<button data-town-bless>รับพร</button>':'')+'</div>';L.querySelector('[data-service-tab=bless]').onclick=()=>town(1);
  if(tab)L.querySelector('[data-town-bless]').onclick=()=>{if(G.lag-->0)return;G.gold-=30000;G.bless=Date.now()+1800e3;G.log.push('bless '+G.map);town(1)}}
 addEventListener('keydown',e=>{if(e.key==='e'&&/town/.test(G.map)&&Math.hypot(G.x-1060,G.y-600)<150)town();if(e.key==='Escape')L.innerHTML='';if(e.key==='e'&&G.map==='town_dark'&&Math.hypot(G.x-1520,G.y-600)<150)shop()});paint();
+/* หน้าต่างนอก #modal-layer แบบเกมจริง: จดหมาย กับเลือกแชแนล บังทั้งจอ กินปุ่มกดทุกปุ่ม ปิดด้วย Escape ทีละชั้น */
+function layer(id,html,cls=''){const r=document.createElement('div');r.id=id;r.className=cls;r.style='position:fixed;inset:0;background:#0008;z-index:9';r.innerHTML=html;document.body.append(r);
+ const k=e=>{e.stopPropagation();if(e.type==='keydown'&&e.key==='Escape'){const c=r.querySelector('[data-confirm]');c?c.remove():shut()}},shut=()=>{removeEventListener('keydown',k,true);r.remove()};addEventListener('keydown',k,true);r.shut=shut;return r}
+function mail(){layer('eo-mail','<section role="dialog" aria-modal="true" style="width:300px;height:200px;background:#fff">จดหมาย<p data-confirm>ลบ?</p></section>')}
+function channels(){const r=layer('chw','<section role="dialog" style="width:300px;height:200px;background:#fff">'+[1,2,3].map(n=>`<button class="chw-move" data-chw-move="${n}">${n}</button>`).join('')+'</section>','chw-root');
+ const go=n=>{r.shut();G.log.push('ch '+n);$('#map-channel').textContent='CH '+n;G.auto=false};
+ r.querySelectorAll('[data-chw-move]').forEach(b=>b.onclick=()=>{const n=+b.dataset.chwMove;if(n!==3)return go(n);const c=document.createElement('div');c.className='ch3-card-root';c.style='position:fixed;inset:0;z-index:10';c.innerHTML='<button class="ch3-go">ไปแชนเนล 3</button>';c.firstChild.onclick=()=>{c.remove();go(3)};document.body.append(c)})}
+$('#map-channel').onclick=channels;
+for(const t of ['keydown','keyup','keypress'])$('#chat-input').addEventListener(t,e=>e.stopPropagation());
 </script>

@@ -51,6 +51,7 @@ class Control:
 
 
 class Bot:
+    REST = 300                       # วินาทีที่พักก่อนลองใหม่ เมื่อแก้เองไม่สำเร็จ
     RETRY = (20, 60, 120, 300)       # วินาทีก่อนโหลดหน้าเกมใหม่แต่ละครั้ง
     kept_file = HERE / "targets.json"
     slot_file = HERE / "slot.txt"    # ช่องตัวละครที่เล่นล่าสุด ไม่มีข้อมูลล็อกอิน
@@ -97,6 +98,7 @@ class Bot:
         self.bag_at, self.told = 0, None
         self.targets = {}            # แมพ -> เป้าหมาย AUTO ที่ตั้งแล้ว
         self.kept = self.load_kept()
+        self.on_channel = self.warned = False        # เคยอยู่แชแนลที่ตั้งไว้แล้ว / เตือนเรื่องแชแนลแล้ว
 
     # ---------- วงหลัก ----------
     def run(self):
@@ -110,6 +112,7 @@ class Bot:
                 if self.ensure_ready():
                     self.tick()
                     self.fails = 0
+                self.ctl.resume.clear()      # กดทำต่อตอนที่บอททำอยู่แล้ว ไม่ให้ค้างไปข้ามการพักรอบหน้า
             except Interrupted as e:
                 if str(e) == "stop":
                     break
@@ -118,27 +121,42 @@ class Bot:
                 if self.page.is_closed():
                     self.ctl.log("หน้าต่างเกมถูกปิด โปรแกรมหยุดแล้ว", True)
                     break
-                self.recover(e)
+                try:
+                    self.recover(e)
+                except Interrupted:
+                    if not self.ctl.stop.is_set():
+                        self.wait_owner()
         self.ctl.status = "หยุดแล้ว"
 
     def wait_owner(self):
-        self.ctl.status = "พัก: เจ้าของใช้จออยู่"
         self.ctl.log("พักให้เจ้าของใช้จอ")
+        broken = 0
         while not self.ctl.stop.is_set():
             self.fix_screen()
             if self.ctl.resume.is_set():
                 self.ctl.resume.clear()
                 self.game.forget_owner()
                 break
-            if not self.ctl.paused.is_set():
+            if self.ctl.paused.is_set():
+                self.ctl.status = "พักอยู่ กด 'ให้บอททำต่อ' เมื่อใช้จอเสร็จ"
+            else:
                 try:
-                    if self.game.snap()["idle"] >= self.cfg["owner_idle_seconds"]:
+                    left = self.cfg["owner_idle_seconds"] - self.game.snap()["idle"]
+                    if left <= 0:
                         break
+                    self.ctl.status, broken = f"เจ้าของใช้จออยู่ จะทำต่อใน {left + 1:.0f} วินาที", 0
                 except PWError:
                     if self.page.is_closed():
                         return
+                    broken += 1
+                    if broken > 30:          # หน้าเกมค้างหรือกำลังโหลดนาน ให้วงหลักพาเข้าเกมใหม่
+                        break
             self.page.wait_for_timeout(300)
-        self.watch.gold = None
+        # เจ้าของอาจเปลี่ยนอะไรไว้ จึงเริ่มนับปัญหาใหม่ อ่านกระดานใหม่ และตั้งเป้าหมาย AUTO ใหม่
+        self.watch.gold, self.sched.read_at = None, 0
+        self.fails = self.trouble = 0
+        self.targets = {}
+        self.game.stubborn = False
         if not self.ctl.stop.is_set():
             self.ctl.log("ทำต่อ")
 
@@ -152,7 +170,7 @@ class Bot:
         if self.fails == 3:
             self.reload("แก้เองไม่สำเร็จ 3 ครั้ง")
         elif self.fails >= 5:
-            self.halt("โหลดเกมใหม่แล้วยังไม่หาย")
+            self.rest("โหลดเกมใหม่แล้วยังไม่หาย")
 
     def reload(self, why):
         self.ctl.log(f"{why} โหลดเกมใหม่")
@@ -163,13 +181,29 @@ class Bot:
         except Interrupted:
             pass                     # วงหลักจะพักให้เจ้าของเอง
 
-    def halt(self, why):
+    def snapshot(self):
         name = f"error-{datetime.now():%m%d-%H%M%S}.png"
         try:
             self.page.screenshot(path=str(HERE / name))
         except PWError:
             name = "-"
-        self.ctl.log(f"พักการทำงาน: {why} (ภาพ {name}) กด 'ให้บอททำต่อ' เมื่อพร้อม", True)
+        return name
+
+    def rest(self, why):
+        """แก้เองไม่สำเร็จ: พักแล้วกลับมาลองใหม่เอง ไม่หยุดถาวร"""
+        self.ctl.log(f"พักการทำงาน: {why} (ภาพ {self.snapshot()}) จะลองใหม่เองใน {self.REST // 60} นาที หรือกด 'ให้บอททำต่อ'", True)
+        self.fails = self.trouble = 0
+        end = time.time() + self.REST
+        while time.time() < end and not self.ctl.resume.is_set():
+            self.check()
+            self.ctl.status = f"พัก จะลองใหม่ใน {end - time.time():.0f} วินาที"
+            self.page.wait_for_timeout(500)
+        self.ctl.resume.clear()
+        self.watch.gold = None
+        self.ctl.log("ลองทำต่อ")
+
+    def halt(self, why):
+        self.ctl.log(f"พักการทำงาน: {why} (ภาพ {self.snapshot()}) กด 'ให้บอททำต่อ' เมื่อพร้อม", True)
         self.fails = self.trouble = 0
         self.ctl.paused.set()
 
@@ -179,13 +213,31 @@ class Bot:
             self.halt("ไอดีนี้ถูกเปิดจากหน้าจออื่น")
             return False
         if s["ready"]:
-            if s["channel"] != self.cfg["channel"]:
-                self.halt(f"อยู่แชแนล {s['channel']} แต่ตั้งไว้ {self.cfg['channel']} ช่วยเปลี่ยนในเกมให้ตรง")
-                return False
+            # ในดันเจี้ยนหรือพื้นที่ส่วนตัวเกมไม่บอกแชแนล (None) ถือว่ายังไม่ผิด
+            if s["channel"] not in (None, self.cfg["channel"]):
+                return self.fix_channel(s["channel"])
+            self.on_channel = self.on_channel or s["channel"] is not None
+            self.warned = False
             if s["slot"] and s["slot"] != self.saved_slot():
                 self.slot_file.write_text(s["slot"], encoding="utf8")
             return True
         self.reconnect()
+        return False
+
+    def fix_channel(self, now):
+        """เจ้าของย้ายแชแนลไประหว่างใช้จอ: พากลับแชแนลเดิม
+        แต่ถ้าเปิดบอทมาแล้วยังไม่เคยตรงเลย จะรอให้เจ้าของเลือกเอง เพราะแชแนล 3 เป็นเขต PK"""
+        want = self.cfg["channel"]
+        if self.on_channel:
+            self.ctl.log(f"อยู่แชแนล {now} พากลับแชแนล {want}")
+            self.game.to_channel(want)
+            self.sched.read_at = 0
+            return False
+        self.ctl.status = f"รอให้ย้ายไปแชแนล {want}"
+        if not self.warned:
+            self.warned = True
+            self.ctl.log(f"อยู่แชแนล {now} แต่ตั้งไว้ {want} ช่วยเปลี่ยนในเกมให้ตรง แล้วบอทจะเริ่มเอง", True)
+        self.game.pause(1)
         return False
 
     def saved_slot(self):
@@ -237,6 +289,7 @@ class Bot:
             self.page.wait_for_timeout(1000)
 
     def tick(self):
+        self.game.tidy()
         now, lead = time.time(), self.cfg["leave_before_seconds"]
         if now - self.sched.read_at > 300:
             self.read_board()
@@ -448,7 +501,7 @@ class Bot:
         elif self.trouble == 3:
             self.reload(f"ยังไม่ได้ฟาร์ม ({why})")
         else:
-            self.halt(f"ฟาร์มไม่ได้ ({why})")
+            self.rest(f"ฟาร์มไม่ได้ ({why})")
 
     # ---------- ยา ----------
     def need_potions(self, free):

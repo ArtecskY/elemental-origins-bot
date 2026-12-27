@@ -27,6 +27,8 @@ SNAP = r"""
     gold: num('#gold'), hp: t('#hp-text'), hpPotions: slot(4), mpPotions: slot(5),
     auto: on('#auto-battle'), autoPotion: on('#auto-potion'), autoLoot: on('#auto-loot'),
     modal: ($('#modal-layer')?.childElementCount || 0) > 0, asleep: document.body.classList.contains('eo-power-save'),
+    // หน้าต่างที่เกมวางไว้นอก #modal-layer เช่น ตลาด จดหมาย กิจกรรม ดันเจี้ยน เลือกแชแนล
+    cover: [...document.querySelectorAll('[aria-modal="true"],.chw-root,.ch3-card-root')].some(e => !e.closest('#modal-layer') && e.getClientRects().length > 0),
     board, mvp, dead: /FIELD BOSS DEFEATED/.test(body), replaced: /เกมเปิดอยู่บนหน้าจออื่น|เข้าสู่ระบบจากหน้าจอใหม่/.test(body),
     login: !!$('#login-form'), typed: !!($('#login-username')?.value || $('#login-password')?.value),
     hall: [...document.querySelectorAll('[data-enter-character]')].map(e => e.dataset.enterCharacter), retry: !!$('#retry-character-server'),
@@ -56,6 +58,7 @@ class GameError(Exception):
 class Game:
     def __init__(self, page, allowed, log=print, owner_idle=30):
         self.page, self._allowed, self.log, self.owner_idle = page, allowed, log, owner_idle
+        self.stubborn = False
 
     def allowed(self):
         """หยุดทันทีถ้ากดปุ่มใช้จอ หรือเพิ่งมีคนคลิกในหน้าเกมเอง"""
@@ -97,6 +100,8 @@ class Game:
             raise GameError(f"กดปุ่ม {selector} ไม่ได้ ({str(e).splitlines()[0][:60]})")
 
     def key(self, k):
+        # ถ้าช่องแชทหรือช่องกรอกยังถูกเลือกค้างอยู่ ปุ่มลัดจะกลายเป็นตัวพิมพ์และเกมไม่รับ
+        self.page.evaluate("() => { const e = document.activeElement; if (e && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)) e.blur(); }")
         self._act(lambda: self.page.keyboard.press(k))
 
     def wait(self, test, timeout, every=0.15):
@@ -114,14 +119,38 @@ class Game:
             self.click(".power-save", force=True)
             self.pause(0.5)
 
+    def tidy(self):
+        """เก็บหน้าจอที่เจ้าของทิ้งไว้ให้พร้อมทำงาน: แท็บ โหมดพักจอ และหน้าต่างที่เปิดค้าง"""
+        if self.page.evaluate("() => document.hidden"):
+            self.page.bring_to_front()
+        self.wake()
+        self.close()
+
     def close(self):
-        for _ in range(3):
-            if not self.snap()["modal"]:
+        for _ in range(5):                      # ช่องยืนยันกับหน้าต่างหลักปิดทีละชั้น
+            s = self.snap()
+            if not s["modal"] and (self.stubborn or not s["cover"]):
                 return
             self.key("Escape")
             self.pause(0.4)
-        if self.snap()["modal"]:
+        s = self.snap()
+        if s["modal"]:
             raise GameError("ปิดหน้าต่างในเกมไม่ได้")
+        if s["cover"]:
+            self.stubborn = True                # ไม่ใช่หน้าต่างที่ปิดด้วย Escape ได้ ทำงานต่อโดยไม่สนใจมัน
+            self.log("มีหน้าต่างในเกมที่บอทปิดให้ไม่ได้ ถ้าบอทกดปุ่มไม่ติดช่วยปิดให้ด้วย")
+
+    def to_channel(self, n):
+        self.tidy()
+        self.click("#map-channel")
+        self.click(f'.chw-root [data-chw-move="{n}"]')
+        if self.wait(lambda s: self.page.locator(".ch3-go").count() or s["channel"] == n, 4) and self.page.locator(".ch3-go").count():
+            self.click(".ch3-go")
+        done = self.wait(lambda s: s["ready"] and s["channel"] == n, 30, 0.5)
+        self.close()
+        if not done:
+            raise GameError(f"ย้ายกลับแชแนล {n} ไม่สำเร็จ")
+        self.pause(2)
 
     KEYS = {"map": "m", "boss": "f", "inventory": "bi"}
 

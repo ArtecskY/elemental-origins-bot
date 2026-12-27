@@ -14,7 +14,7 @@ def case(name, setup, until, check, limit=60, during=None, cfg=None):
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome", headless=True); pg = br.new_page(viewport={"width": 1280, "height": 900})
         pg.add_init_script(INIT); pg.goto((R / "tests/mock.html").as_uri()); pg.evaluate(setup)
-        B.Bot.RETRY = (2, 3, 4, 5); B.Bot.slot_file = Path(tempfile.mkdtemp()) / 'slot.txt'; B.Bot.kept_file = B.Bot.slot_file.with_name('targets.json'); ctl = B.Control(); lines = []; ctl.log = lambda t, alert=False: lines.append(t)
+        B.Bot.RETRY = (2, 3, 4, 5); B.Bot.REST = 5; B.Bot.slot_file = Path(tempfile.mkdtemp()) / 'slot.txt'; B.Bot.kept_file = B.Bot.slot_file.with_name('targets.json'); ctl = B.Control(); lines = []; ctl.log = lambda t, alert=False: lines.append(t)
         c = copy.deepcopy(cfg or CFG); c["url"] = pg.url; b = B.Bot(c, ctl, pg); t0 = time.time(); orig = pg.wait_for_timeout; st = {}
         def tick(ms):
             orig(ms)
@@ -33,12 +33,17 @@ def owner(pg, ctl, st, t, lines):
     if t > 12 and "m" not in st: st["m"] = pg.evaluate("G.log.length+document.querySelector('#modal-layer').childElementCount"); ctl.paused.clear(); ctl.resume.set()
 def touch(pg, ctl, st, t, lines):
     if t > 6 and "a" not in st: st["a"] = 1; pg.mouse.click(640, 700)
+def leave(js):
+    """เจ้าของแตะจอ ทิ้งหน้าเกมไว้ในสภาพ js แล้วเดินจากไป"""
+    def f(pg, ctl, st, t, lines):
+        if t > 6 and "a" not in st: st["a"] = 1; pg.mouse.click(640, 700); pg.evaluate(js)
+    return f
 def change(pg, ctl, st, t, lines):
     if t > 6 and "a" not in st: st["a"] = 1; ctl.new_cfg = {**CFG, "farm_map": "dark_fog", "bosses": ["snow"]}
 RING = {**CFG, "farm_mode": "material", "bosses": ["snow", "dark_fog"]}
 C = {"center": {**CFG, "bosses": ["death_valley"], "leave_before_seconds": 30}, "late_spot": {**CFG, "bosses": ["death_valley"]}, "boss_only": {**CFG, "bosses": ["death_valley"]}, "menu_hidden": {**CFG, "bosses": ["death_valley"]}, **{k: {**CFG, "blessing": "town_light"} for k in ("bless", "bless_active", "bless_keep", "bless_poor", "bless_touch", "bless_tap", "bless_hidden")},
      "mat_fog": {**RING, "craft": ["warlord_ancient_ring"]}, "mat_done": {**RING, "craft": ["warlord_ancient_ring"]},
-     "mobs": {**CFG, "farm_mobs": ["Gravebone Scorpion", "Dread Abyss Knight"]}}
+     "back_mobs": {**CFG, "farm_mobs": ["Gravebone Scorpion"]}, "mobs": {**CFG, "farm_mobs": ["Gravebone Scorpion", "Dread Abyss Knight"]}}
 def at(sec, js):
     def f(pg, ctl, st, t, lines):
         if t > sec and "a" not in st: st["a"] = 1; pg.evaluate(js)
@@ -53,7 +58,15 @@ def resize(pg, ctl, st, t, lines):
     if t > 8 and "b" not in st: st["r1"] = win(); st["b"] = 1; ctl.paused.set(); win(windowState="minimized")
     if t > 9 and "d" not in st: st["d"] = 1; st["min"] = win(); ctl.reset_screen.set()
     if t > 11 and "r2" not in st: st["r2"] = win()
+BACK = "G.spawn.jungle=Date.now()+30e3"
+came_back = lambda g, l, s, c: g["chest"] == 1 and "ทำต่อ" in l and not any("ติดปัญหา" in x or "พักการทำงาน" in x for x in l)
 CASES = [
+ ("back_window", BACK, "G.chest>0", came_back, 50),
+ ("back_chat", BACK, "G.chest>0", lambda *a: came_back(*a) and a[2]["chat"] == "hi", 50),
+ ("back_channel", BACK, "G.chest>0", lambda g, *a: came_back(g, *a) and g["log"].count("ch 3") == 1, 50),
+ ("back_dungeon", BACK, "G.chest>0", came_back, 50),
+ ("back_mobs", "0", "false", lambda g, l, s, c: "ทำต่อ" in l and "Gravebone Scorpion" in g["targets"]["death_valley"], 22),
+ ("rest_retry", "sessionStorage.frozen=1", "G.gold>1003000", lambda g, l, s, c: any("พักการทำงาน" in x for x in l) and not c.paused.is_set(), 75),
  ("bless", "0", "G.bless&&G.map==='death_valley'&&G.auto&&G.gold>971000", lambda g, l, s, c: g["log"].count("bless town_light") == 1 and any("รับบัฟ Gold +10%" in x for x in l), 35),
  ("bless_active", "G.bless=Date.now()+9e3;G.blessTown='fire'", "G.bless>Date.now()+1e6&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("bless town_light") == 1 and any("ยังมีบัฟ ATK" in x for x in l), 45),
  ("bless_keep", "G.bless=Date.now()+1200e3", "false", lambda g, l, s, c: "go town_light" not in g["log"], 14),
@@ -79,13 +92,20 @@ CASES = [
  ("boss_lose_travel", "G.win=false;G.premium=false;G.spawn.snow=Date.now()+15e3", "G.log.includes('route snow')&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: any("ไม่ได้ MVP" in x for x in l)),
  ("potions", "G.hp=20;G.mp=30", "G.buys.length>1&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["buys"] == [["potion_large", 300], ["greater_mana_potion", 300]] and g["spendOther"] == 0),
  ("potions_poor", "G.hp=20;G.gold=100000", "G.log.includes('go town_dark')&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["buys"] == [] and any("ไม่ได้ซื้อ" in x for x in l)),
- ("stuck_then_halt", "sessionStorage.frozen=1", "false", lambda g, l, s, c: any("เปิด AUTO ใหม่" in x for x in l) and any("วาร์ปกลับ" in x for x in l) and any("โหลดเกมใหม่" in x for x in l) and any("พักการทำงาน" in x for x in l) and c.paused.is_set(), 50),
+ ("stuck_then_halt", "sessionStorage.frozen=1", "false", lambda g, l, s, c: any("เปิด AUTO ใหม่" in x for x in l) and any("วาร์ปกลับ" in x for x in l) and any("โหลดเกมใหม่" in x for x in l) and any("พักการทำงาน" in x for x in l) and not c.paused.is_set(), 50),
  ("owner_button", "G.spawn.jungle=Date.now()+18e3", "G.chest>0", lambda g, l, s, c: s["n"] == s["m"] and "ทำต่อ" in l),
  ("owner_touch", "0", "false", lambda g, l, s, c: "พักให้เจ้าของใช้จอ" in l and "ทำต่อ" in l, 16),
  ("wrong_channel", "document.querySelector('#map-channel').textContent='CH 1'", "false", lambda g, l, s, c: any("แชแนล" in x for x in l) and g["log"] == [], 4),
 ]
 if __name__ == "__main__":
-    D = {"owner_button": owner, "owner_touch": touch, "new_settings": change, "reset_screen": resize,
+    def chat(pg, ctl, st, t, lines):
+        leave("W.boss();document.querySelector('#chat-input').focus();document.querySelector('#chat-input').value='hi'")(pg, ctl, st, t, lines)
+        st["chat"] = pg.evaluate("document.querySelector('#chat-input').value")
+    def thaw(pg, ctl, st, t, lines):
+        if any("พักการทำงาน" in x for x in lines): pg.evaluate("sessionStorage.frozen=''")
+    D = {"back_window": leave("mail()"), "back_chat": chat, "back_channel": leave("document.querySelector('#map-channel').textContent='CH 1'"),
+         "back_dungeon": leave("document.querySelector('#map-channel').textContent=''"), "back_mobs": leave("G.targets.death_valley=['Bloodwing Gargoyle']"),
+         "rest_retry": thaw, "owner_button": owner, "owner_touch": touch, "new_settings": change, "reset_screen": resize,
          "auto_update": lambda pg, ctl, st, t, lines: setattr(ctl, "update", "9.9") if t > 6 else None,
          "re_restart": at(6, "kick('เซิร์ฟเวอร์รีสตาร์ทแล้ว · เข้าเกมใหม่ได้เลย','hall')"),
          "re_other_screen": at(6, "kick('บัญชีนี้เข้าสู่ระบบจากหน้าจอใหม่ · หน้าจอเดิมถูกออกจากเกมแล้ว','hall')"),
