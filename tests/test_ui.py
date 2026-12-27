@@ -1,4 +1,4 @@
-import sys, json, tempfile, unittest, threading
+import subprocess, sys, json, tempfile, unittest, threading
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -6,6 +6,13 @@ import ui
 from bot import Control
 from logic import DEFAULT, validate
 errs = []; ui.messagebox.showerror = lambda t, m, **k: errs.append(m)
+
+def clipboard():
+    """อ่านจากอีกโปรแกรม เหมือนตอนวางในเบราว์เซอร์"""
+    out = Path(tempfile.mkdtemp()) / "c.txt"
+    subprocess.run(["powershell", "-NoProfile", "-Command", f"[IO.File]::WriteAllText('{out}', (Get-Clipboard -Raw), [Text.Encoding]::UTF8)"], check=True)
+    return out.read_text(encoding="utf-8-sig").lstrip("\ufeff")      # clip ทิ้ง BOM ล่องหนไว้หน้าข้อความ
+
 
 class T(unittest.TestCase):
     def test_flow(self):
@@ -35,8 +42,29 @@ class T(unittest.TestCase):
         p.buttons["screen"].invoke(); self.assertTrue(ctl.reset_screen.is_set())
         opened = []; ui.webbrowser.open = opened.append; (d / "log.txt").write_text("เก่า\n" * 500 + "ติดปัญหาล่าสุด\n", encoding="utf8")
         p.buttons["report"].invoke(); r = p.report; r.send.invoke(); self.assertEqual(opened, []); self.assertIn("พิมพ์ก่อน", errs[-1])
-        r.text.insert("1.0", "บอทไม่ตีบอส"); r.copy.invoke(); self.assertIn("ติดปัญหาล่าสุด", r.clipboard_get())
+        r.text.insert("1.0", "บอทไม่ตีบอส"); r.copy.invoke(); self.assertIn("ติดปัญหาล่าสุด", clipboard())
         r.send.invoke(); q = parse_qs(urlparse(opened[0]).query); self.assertEqual(q["title"], ["[บั๊ก] บอทไม่ตีบอส"]); self.assertIn("ติดปัญหาล่าสุด", q["body"][0]); self.assertLess(len(opened[0]), 7500)
+        full = clipboard(); self.assertEqual(full.count("เก่า"), 299); self.assertIn("ติดปัญหาล่าสุด", full); self.assertIn("Ctrl+V", q["body"][0])
+        real, ui.to_clip = ui.to_clip, lambda t: (_ for _ in ()).throw(OSError("clip"))
+        p.buttons["report"].invoke(); r = p.report; r.text.insert("1.0", "คลิปบอร์ดเสีย"); r.send.invoke(); ui.to_clip = real; self.assertEqual(len(opened), 2)
         p.quit()
         got.clear(); p = ui.Panel(c, Control(), start, path); self.assertEqual(len(got), 1); p.quit()   # เปิดครั้งต่อไปเริ่มเลย
+
+    def test_clip_thai(self):
+        text = "\n".join(f"{i:03d} ติดปัญหาล่าสุดบอสเกิดแล้ว" for i in range(300))
+        ui.to_clip(text); self.assertEqual(clipboard().replace("\r\n", "\n").rstrip("\n"), text)
+
+    def test_clean(self):
+        log = "\n".join([r"12:00:00  ติดปัญหา: C:\Users\Somchai Dee\bot\log.txt", "12:00:01  a.b@mail.com https://x.y/play?token=abc", "12:00:02  eyJhbGciOiJIUzI1NiIsInR5cCI6.abc.def",
+                         "12:00:03  พักการทำงาน (ภาพ error-1227-122930.png)", "12:00:04  Vhalzor, The Ruined King: ได้ MVP 4,178,122"])
+        title, body, link, full = ui.report("บั๊ก", "ทดสอบ", log)
+        for secret in ("Somchai", "Dee", "a.b@", "token", "eyJ"):
+            self.assertNotIn(secret, full + body + link)
+        for keep in ("error-1227-122930.png", "Vhalzor, The Ruined King: ได้ MVP 4,178,122", "ติดปัญหา", "log.txt"):
+            self.assertIn(keep, full)
+        self.assertLess(len(ui.report("บั๊ก", "ทดสอบ", ("ข" * 400 + "\n") * 500)[3]), 51000)
+        title, body, link, full = ui.report("อยากได้เพิ่ม", "ทดสอบ", log)
+        self.assertEqual(full, ""); self.assertNotIn("Ctrl", link); self.assertNotIn("Vhalzor", body)
+
+
 unittest.main()

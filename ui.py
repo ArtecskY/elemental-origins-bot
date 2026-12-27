@@ -1,5 +1,7 @@
 """หน้าต่างควบคุมและหน้าตั้งค่า"""
 import json
+import re
+import subprocess
 import tkinter as tk
 import webbrowser
 from tkinter import messagebox, ttk
@@ -21,17 +23,44 @@ FONT = ("Tahoma", 10)
 ISSUES = "https://github.com/ArtecskY/elemental-origins-bot/issues/new"
 
 
+FULL_LOG = 300          # จำนวนบรรทัดล่าสุดที่ส่งไปกับการแจ้งบั๊ก
+PASTE = "**ส่ง log เต็มด้วย: คลิกท้ายช่องนี้แล้วกด Ctrl+V** (คัดลอกไว้ให้แล้ว)"
+PRIVATE = ((re.compile(r"([A-Za-z]:[\\/]+Users[\\/]+)[^\\/\r\n]+", re.I), r"\1***"),       # ชื่อผู้ใช้ Windows
+           (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "***@***"),
+           (re.compile(r"(https?://[^\s?#]+)[?#]\S+"), r"\1?***"),
+           (re.compile(r"\b(?=[\w-]*\d)[A-Za-z0-9_-]{24,}(?:\.[A-Za-z0-9_-]+)*"), "***"))    # รหัสยาวๆ เช่น token
+
+
+def clean(text):
+    """ตัดข้อมูลส่วนตัวออกก่อนส่ง เพราะหน้า GitHub เป็นสาธารณะ"""
+    for rule, new in PRIVATE:
+        text = rule.sub(new, text)
+    return text.replace("`" * 3, "'" * 3)
+
+
 def report(kind, text, log):
-    """ข้อความแจ้งปัญหา คืน (หัวข้อ, เนื้อหา, ลิงก์) เนื้อหามีรุ่นและ log ท้ายๆ ไม่มีไฟล์ตั้งค่าหรือข้อมูลล็อกอิน"""
+    """ข้อความแจ้งปัญหา คืน (หัวข้อ, เนื้อหา, ลิงก์, log เต็ม) ไม่มีไฟล์ตั้งค่าหรือข้อมูลล็อกอิน
+    ลิงก์ GitHub ยาวได้จำกัด จึงใส่แค่ log ท้ายๆ ส่วน log เต็มให้วางเอง"""
     title = f"[{kind}] {text.splitlines()[0][:80]}"
     head = f"{text}\n\nรุ่น {update.current()['version']}\n"
-    lines = log.splitlines()[-40:] if kind == "บั๊ก" else []
+    lines = clean("\n".join(log.splitlines()[-FULL_LOG:]))[-50000:].splitlines() if kind == "บั๊ก" else []
+
+    def block(part):
+        return "\n```\n" + "\n".join(part) + "\n```\n" if part else ""
+
+    full = f"\n<details><summary>log {len(lines)} บรรทัดล่าสุด</summary>\n{block(lines)}\n</details>\n" if lines else ""
+    short = lines[-40:]
     while True:
-        body = head + ("\n```\n" + "\n".join(lines) + "\n```\n" if lines else "")
+        body = head + block(short) + (f"\n{PASTE}\n" if lines else "")
         link = f"{ISSUES}?{urlencode({'title': title, 'body': body})}"
-        if len(link) < 7500 or not lines:       # GitHub รับลิงก์ยาวได้จำกัด
-            return title, body, link
-        lines = lines[1:]
+        if len(link) < 7500 or not short:       # GitHub รับลิงก์ยาวได้จำกัด
+            return title, head + full, link, full
+        short = short[1:]
+
+
+def to_clip(text):
+    """คัดลอกผ่าน clip ของ Windows เพราะคลิปบอร์ดของ Tk 9 แครชได้ในบางจังหวะ"""
+    subprocess.run("clip", input=text.encode("utf-16"), check=True, timeout=10, creationflags=0x08000000)
 
 
 class Report(tk.Toplevel):
@@ -48,7 +77,8 @@ class Report(tk.Toplevel):
         self.text = tk.Text(self, width=52, height=8, font=FONT)
         self.text.pack(padx=12, pady=6)
         tk.Label(self, font=("Tahoma", 8), justify="left", text="กดส่งแล้วเบราว์เซอร์จะเปิดหน้า GitHub ที่กรอกไว้ให้ ตรวจแล้วกด Create เอง\n"
-                 "ทุกคนเห็นข้อความนี้ได้ อย่าใส่รหัสผ่าน (บั๊กจะแนบ log ท้ายๆ ให้)\n"
+                 "แจ้งบั๊ก: log ล่าสุดคัดลอกไว้ให้แล้ว กด Ctrl+V ท้ายช่องข้อความในหน้านั้นด้วย\n"
+                 "ทุกคนเห็นข้อความนี้ได้ อย่าใส่รหัสผ่าน (ใน log ตัดชื่อเครื่อง อีเมล และรหัสออกให้)\n"
                  "ไม่มีบัญชี GitHub: กดคัดลอก แล้วส่งให้คนที่ให้โปรแกรมมา").pack(anchor="w", padx=12)
         row = tk.Frame(self)
         row.pack(pady=10)
@@ -68,14 +98,18 @@ class Report(tk.Toplevel):
     def submit(self):
         made = self.make()
         if made:
+            try:
+                if made[3]:
+                    to_clip(made[3])
+            except (OSError, subprocess.SubprocessError):
+                pass                 # คัดลอกไม่ได้ก็ยังมี log ท้ายๆ ในลิงก์
             webbrowser.open(made[2])
             self.destroy()
 
     def to_clipboard(self):
         made = self.make()
         if made:
-            self.clipboard_clear()
-            self.clipboard_append(made[0] + "\n" + made[1])
+            to_clip(made[0] + "\n" + made[1])
             self.copy.config(text="คัดลอกแล้ว")
 
 
