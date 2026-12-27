@@ -17,6 +17,7 @@ from logic import (BLESSINGS, BOSS_MAPS, parse_countdown, BOSS_NAMES, DEFAULT, M
                    map_id, missing, needed_bosses, plan_purchase)
 
 HERE = Path(__file__).parent
+CENTER = (2600, 1500)                # กลางแมพบอส ทุกแมพขนาดเท่ากัน
 BOSS_ONLY = "boss"
 VIEW = {"width": 1280, "height": 900}
 
@@ -276,17 +277,18 @@ class Bot:
         except GameError as e:
             self.sched.skip(m, time.time() + 1500)
             raise GameError(f"ข้าม {name} รอบนี้: {e}")
-        spawn = self.sched.spawn[m]
-        if spawn - time.time() > 25:
-            g.walk_to(2600, 1500, 350, spawn - 20)
         self.aim_boss(m)
         bag = g.bag()
-        s = g.board()
-        self.sched.update(s["board"], time.time())
+        self.sched.update(g.board()["board"], time.time())
+        g.close()
         if self.sched.spawn[m] - time.time() > self.cfg["leave_before_seconds"] + 60:
-            g.close()
             self.ctl.log(f"{name} ถูกตีไปก่อนแล้ว")
             return
+        # เดินไปกลางแมพจนเหลือ 5 วิ บอสสุ่มจุดเกิด ยืนกลางจะไปถึงได้ใกล้สุดโดยเฉลี่ย
+        limit = self.sched.spawn[m] - 5
+        if limit > time.time() and not g.walk_to(*CENTER, 150, limit):
+            self.ctl.log("ยังเดินไม่ถึงกลางแมพ แต่บอสใกล้เกิดแล้ว รอตรงนี้")
+        self.sched.update(g.board()["board"], time.time())
         self.ctl.status = f"รอ {name} เกิด"
         limit = max(10, self.sched.spawn[m] - time.time() + 45)
         if not g.wait(lambda s: "ACTIVE" in s["board"].get(m, ""), limit, 0.1):

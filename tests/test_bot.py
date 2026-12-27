@@ -36,7 +36,7 @@ def touch(pg, ctl, st, t, lines):
 def change(pg, ctl, st, t, lines):
     if t > 6 and "a" not in st: st["a"] = 1; ctl.new_cfg = {**CFG, "farm_map": "dark_fog", "bosses": ["snow"]}
 RING = {**CFG, "farm_mode": "material", "bosses": ["snow", "dark_fog"]}
-C = {"late_spot": {**CFG, "bosses": ["death_valley"]}, "boss_only": {**CFG, "bosses": ["death_valley"]}, "menu_hidden": {**CFG, "bosses": ["death_valley"]}, **{k: {**CFG, "blessing": "town_light"} for k in ("bless", "bless_active", "bless_keep", "bless_poor", "bless_touch", "bless_tap", "bless_hidden")},
+C = {"center": {**CFG, "bosses": ["death_valley"], "leave_before_seconds": 30}, "late_spot": {**CFG, "bosses": ["death_valley"]}, "boss_only": {**CFG, "bosses": ["death_valley"]}, "menu_hidden": {**CFG, "bosses": ["death_valley"]}, **{k: {**CFG, "blessing": "town_light"} for k in ("bless", "bless_active", "bless_keep", "bless_poor", "bless_touch", "bless_tap", "bless_hidden")},
      "mat_fog": {**RING, "craft": ["warlord_ancient_ring"]}, "mat_done": {**RING, "craft": ["warlord_ancient_ring"]},
      "mobs": {**CFG, "farm_mobs": ["Gravebone Scorpion", "Dread Abyss Knight"]}}
 def at(sec, js):
@@ -60,6 +60,7 @@ CASES = [
  ("bless_poor", "G.gold=520000", "false", lambda g, l, s, c: "go town_light" not in g["log"] and any("ยังไม่ไปรับบัฟ" in x for x in l), 14),
  ("auto_update", "0", "false", lambda g, l, s, c: c.restart.is_set() and any("กำลังอัปเดตเป็นรุ่น 9.9" in x for x in l), 25),
  ("boss_only", "G.targets.death_valley=['Bloodwing Gargoyle'];G.spawn={death_valley:Date.now()+20e3};G.drift=1", "false", lambda g, l, s, c: not g.get("stray") and g["log"].count("route death_valley") == 2 and g["targets"]["death_valley"] == ["Bloodwing Gargoyle", "Gorath, Doom Colossus"] and not B.Bot.kept_file.read_text(encoding="utf8").strip("{}"), 42),
+ ("center", "G.spawn={death_valley:Date.now()+24e3};let o=W.boss;W.boss=()=>{if(cd('death_valley')!=='ACTIVE')G.at=[G.x,G.y];o()}", "G.chest>0", lambda g, l, s, c: abs(g["at"][0] - 2600) < 200 and abs(g["at"][1] - 1500) < 200 and g["chest"] == 1, 45),
  ("late_spot", "G.nospot=5;G.spawn={death_valley:Date.now()+15e3}", "G.chest>0", lambda g, l, s, c: g["early"] == 5 and g["chest"] == 1 and not any("ติดปัญหา" in x for x in l), 32),
  ("menu_hidden", "document.querySelector('[data-window=inventory]').style.display='none';G.spawn={death_valley:Date.now()+20e3}", "G.chest>0", lambda g, l, s, c: g["chest"] == 1 and not any("ติดปัญหา" in x for x in l), 45),
  ("bless_tap", "G.tap=2", "G.bless&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("bless town_light") == 1 and not any("ติดปัญหา" in x for x in l), 25),
