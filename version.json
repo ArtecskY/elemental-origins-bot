@@ -1,14 +1,14 @@
 {
- "version": "2.8",
- "released": "2026-12-28 14:11",
+ "version": "2.9",
+ "released": "2026-12-28 23:21",
  "files": {
-  "bot.py": "3f7be0987342c2d12bc5598dff53413841f27abdb0932b2586d33ffd4641ac71",
-  "game.py": "98a7e7e5f40304ab36567226254925d4ec04fbc41fd067a1582488cf9b8fb359",
+  "bot.py": "be0bde834553fc955a0ce5c2c975eb309898253b7198c1beacfe37d3b2146d0e",
+  "game.py": "73b970f73fc14424b4e77081b15fff68756417c73e3ee05d14216927f8a6ccab",
   "logic.py": "4fa8aecf9613da2455ebf7cb2f6c4ad206a7ad57e22471464096985a2d190a7a",
   "ui.py": "2c396da26c4567e71988e1e10dbaccc77fab06066ac7917a98021af88ecb5333",
   "update.py": "a03ed2865217b0afb23b94d1ef91b5d045535d1ebf7b52321ec5066d661d25cc",
   "recipes.json": "06d3dba4dea2cafe86cba3407ed7f0490c4661828f5756eb58d75a523efaebb9",
   "requirements.txt": "c71c43f79d2fd4e5ee1f3c22429287fbbc8935dfa24f64a0e821a0deb29b86c4",
-  "README.md": "ec5146e5113486c2e204a5576884e62d9d7e0e2adf4f546dbb5df2e8b1f1b2c8"
+  "README.md": "da83ce61c058c9f92380ecf50e61ee27199df43d1e61e052deadcd14363e391f"
  }
 }

@@ -412,6 +412,7 @@ class Bot:
         """คืน True ได้ MVP, False บอสตายแต่ไม่ได้, None หมดเวลา"""
         g, name = self.game, BOSS_NAMES[m]
         start = pressed = seen = time.time()
+        misses = looks = 0                       # คลิกล็อกบอสไม่ติดกี่ครั้ง ครบ 3 ปล่อยให้ AUTO เลือกเอง
         while time.time() - start < limit:
             s, now = g.snap(), time.time()
             if s["dead"]:
@@ -425,6 +426,19 @@ class Bot:
                 seen = now                       # กำลังตีบอสอยู่ ห้ามกดวิ่งซ้ำ จะเดินออกจากบอส
                 if not s["auto"] and not s["modal"]:
                     g.set_auto(True)
+            elif not g.spot and looks < 3:
+                looks += 1
+                g.find_spot(m)
+                continue
+            elif misses < 3 and pressed and (locked := g.lock_boss(name)) is not None:
+                if locked:
+                    self.ctl.log(f"ล็อกเป้า {BOSS_MAPS[m]} แล้ว")
+                    seen = time.time()
+                else:
+                    misses += 1
+                    pressed = 0                  # บอสขยับไปแล้ว อ่านพิกัดใหม่แล้ววิ่งไปอีกรอบ
+                g.set_auto(True)
+                continue
             # ถึงแล้ว (AUTO เปิด) แต่ไม่ได้ตีบอสเกิน 3 วิ หรือยังวิ่งไม่ถึงใน 20 วิ: วิ่งไปจุดล่าสุดของบอสใหม่
             lost = now - max(seen, pressed) > (3 if s["auto"] else 20)
             if not pressed or lost:

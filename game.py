@@ -18,9 +18,10 @@ SNAP = r"""
   const num = s => { const v = t(s).replace(/[^\d]/g,''); return v ? +v : null; };
   const on = s => !!$(s)?.classList.contains('active');
   const slot = n => { const e = $(`[data-action="skill-${n}"][data-potion-pick]`) || $(`.skill.s${n}[data-qty]`); return e ? +e.dataset.qty : null; };
-  const board = {}, mvp = {};
+  const board = {}, mvp = {}, spots = {};
   document.querySelectorAll('#modal-layer [data-boss-countdown]').forEach(e => board[e.dataset.bossCountdown] = e.textContent.trim());
-  document.querySelectorAll('#modal-layer [data-boss-mvp]').forEach(e => mvp[e.dataset.bossMvp] = e.textContent.trim());
+  document.querySelectorAll('#modal-layer [data-boss-mvp]').forEach(e => { mvp[e.dataset.bossMvp] = e.textContent.trim();
+    const p = (e.parentElement?.parentElement?.innerText || '').match(/X:\s*(\d+)\s*Y:\s*(\d+)/); if (p) spots[e.dataset.bossMvp] = [+p[1], +p[2]]; });
   const pos = t('#coords').match(/X:(\d+) Y:(\d+)/), ch = t('#map-channel').match(/CH\s*(\d+)/), body = document.body.innerText;
   return { ready: !!$('#gold') && !!$('#auto-battle') && !!pos && $('#auto-battle').getClientRects().length > 0,
     map: t('#map-name'), pos: pos ? [+pos[1], +pos[2]] : null, channel: ch ? +ch[1] : null,
@@ -29,7 +30,7 @@ SNAP = r"""
     modal: ($('#modal-layer')?.childElementCount || 0) > 0, asleep: document.body.classList.contains('eo-power-save'),
     // หน้าต่างที่เกมวางไว้นอก #modal-layer เช่น ตลาด จดหมาย กิจกรรม ดันเจี้ยน เลือกแชแนล
     cover: [...document.querySelectorAll('[aria-modal="true"],.chw-root,.ch3-card-root')].some(e => !e.closest('#modal-layer') && e.getClientRects().length > 0),
-    board, mvp, dead: /FIELD BOSS DEFEATED/.test(body), replaced: /เกมเปิดอยู่บนหน้าจออื่น|เข้าสู่ระบบจากหน้าจอใหม่/.test(body),
+    board, mvp, spots, dead: /FIELD BOSS DEFEATED/.test(body), replaced: /เกมเปิดอยู่บนหน้าจออื่น|เข้าสู่ระบบจากหน้าจอใหม่/.test(body),
     login: !!$('#login-form'), typed: !!($('#login-username')?.value || $('#login-password')?.value),
     hall: [...document.querySelectorAll('[data-enter-character]')].map(e => e.dataset.enterCharacter), retry: !!$('#retry-character-server'),
     slot: (() => { try { return sessionStorage.getItem('eo_hall_pick') || ''; } catch { return ''; } })(),
@@ -56,9 +57,12 @@ class GameError(Exception):
 
 
 class Game:
+    ZOOM = 0.88                                 # ขนาดฉากบนจอที่เกมใช้เมื่อหน้าต่างกว้างกว่า 1200
+
     def __init__(self, page, allowed, log=print, owner_idle=30):
         self.page, self._allowed, self.log, self.owner_idle = page, allowed, log, owner_idle
         self.stubborn = False
+        self.spot = None                        # พิกัดบอสล่าสุดจากกระดาน
 
     def allowed(self):
         """หยุดทันทีถ้ากดปุ่มใช้จอ หรือเพิ่งมีคนคลิกในหน้าเกมเอง"""
@@ -309,12 +313,60 @@ class Game:
         กระดานขึ้น ACTIVE ก่อนเกมรู้พิกัดบอสได้ ช่วงนั้นกดแล้วเกมไม่ทำอะไรและหน้าต่างค้าง"""
         end = time.time() + limit
         while time.time() < end:
+            self.spot = self.snap()["spots"].get(target)
             self.click(f'[data-boss-route="{target}"]')
             self.pause(0.25)
             if not self.snap()["modal"]:
                 return True
         self.close()
         return False
+
+    def find_spot(self, target):
+        """อ่านพิกัดบอสใหม่ กระดานที่เปิดค้างไว้ตั้งแต่ก่อนบอสเกิดจะยังไม่มีพิกัด"""
+        self.spot = self.board()["spots"].get(target)
+        self.close()
+
+    def lock_boss(self, name, reach=400):
+        """คลิกที่ตัวบอสให้เกมล็อกเป้า โดยหาจุดที่เคอร์เซอร์เป็นรูปมือรอบพิกัดบนกระดานบอส
+        
+        คืน True เมื่อช่องเป้าหมายขึ้นชื่อบอส, None ถ้ายังไม่ถึงตัวบอส"""
+        s, spot = self.snap(), self.spot
+        if name in s["target"]:
+            return True
+        if not spot or not s["pos"] or s["modal"] or math.dist(s["pos"], spot) > reach:
+            return None
+        arrived = s["auto"]                     # เกมเปิด AUTO เองเมื่อวิ่งถึง
+        if arrived:
+            self.set_auto(False)                # ไม่อย่างนั้นตัวละครเดินไปหามอนอื่นระหว่างเล็ง
+        box = self.page.locator("canvas").first.bounding_box()
+        if not box:
+            return False
+        tried, end = [], time.time() + 8
+        for r in range(0, 361, 60):
+            for i in range(max(1, r // 10)):
+                a = 2 * math.pi * i / max(1, r // 10)
+                pos = self.snap()["pos"] or s["pos"]        # ยังวิ่งอยู่ จอเลื่อนตามตัวละคร ต้องคิดใหม่ทุกจุด
+                p = (box["x"] + box["width"] / 2 + (spot[0] - pos[0]) * self.ZOOM + r * math.cos(a),
+                     box["y"] + box["height"] / 2 + (spot[1] - pos[1]) * self.ZOOM - 100 + r * math.sin(a))  # พิกัดคือเท้าบอส
+                if time.time() > end or len(tried) >= 8:
+                    return False if tried or arrived else None
+                if any(math.dist(p, t) < 70 for t in tried) or not self.on_canvas(p):
+                    continue
+                self._act(lambda: self.page.mouse.move(*p))
+                if not self.page.evaluate("() => document.querySelector('canvas').style.cursor === 'pointer'"):
+                    continue
+                tried.append(p)
+                self._act(lambda: self.page.mouse.click(*p))
+                self.pause(0.2)
+                s = self.snap()
+                if name in s["target"]:
+                    return True
+                if s["modal"]:
+                    self.close()
+        return False if tried or arrived else None
+
+    def on_canvas(self, p):
+        return self.page.evaluate("([x,y]) => document.elementFromPoint(x,y)?.tagName === 'CANVAS'", list(p))
 
     # ---------- ร้านในเมือง ----------
     SHOP, BLESS = (1520, 600), (1060, 600)      # คนขายยา กับคนให้พร ทุกเมืองธาตุใช้จุดเดียวกัน
