@@ -23,8 +23,9 @@ FONT = ("Tahoma", 10)
 ISSUES = "https://github.com/ArtecskY/elemental-origins-bot/issues/new"
 
 
+LINK = 4000             # ลิงก์ยาวกว่านี้ GitHub ขึ้น error 500 ถ้ายังไม่ได้ล็อกอิน
 FULL_LOG = 300          # จำนวนบรรทัดล่าสุดที่ส่งไปกับการแจ้งบั๊ก
-PASTE = "**ส่ง log เต็มด้วย: คลิกท้ายช่องนี้แล้วกด Ctrl+V** (คัดลอกไว้ให้แล้ว)"
+PASTE = "**ส่งข้อความเต็มด้วย: คลิกท้ายช่องนี้แล้วกด Ctrl+V** (คัดลอกไว้ให้แล้ว)"
 PRIVATE = ((re.compile(r"([A-Za-z]:[\\/]+Users[\\/]+)[^\\/\r\n]+", re.I), r"\1***"),       # ชื่อผู้ใช้ Windows
            (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "***@***"),
            (re.compile(r"(https?://[^\s?#]+)[?#]\S+"), r"\1?***"),
@@ -49,13 +50,17 @@ def report(kind, text, log):
         return "\n```\n" + "\n".join(part) + "\n```\n" if part else ""
 
     full = f"\n<details><summary>log {len(lines)} บรรทัดล่าสุด</summary>\n{block(lines)}\n</details>\n" if lines else ""
-    short = lines[-40:]
+    short, start, clip = lines[-40:], head, full
     while True:
-        body = head + block(short) + (f"\n{PASTE}\n" if lines else "")
+        body = start + block(short) + (f"\n{PASTE}\n" if clip else "")
         link = f"{ISSUES}?{urlencode({'title': title, 'body': body})}"
-        if len(link) < 7500 or not short:       # GitHub รับลิงก์ยาวได้จำกัด
-            return title, head + full, link, full
-        short = short[1:]
+        if len(link) < LINK:
+            return title, head + full, link, clip
+        if short:
+            short = short[1:]
+        else:                                   # ข้อความที่พิมพ์เองยาวเกิน ให้วางทั้งหมดแทน
+            text = text[:len(text) * 3 // 4]
+            start, clip = f"{text}...\n\n", head + full
 
 
 def to_clip(text):
@@ -76,7 +81,7 @@ class Report(tk.Toplevel):
             tk.Radiobutton(row, text=k, variable=self.kind, value=k, font=FONT).pack(side="left")
         self.text = tk.Text(self, width=52, height=8, font=FONT)
         self.text.pack(padx=12, pady=6)
-        tk.Label(self, font=("Tahoma", 8), justify="left", text="กดส่งแล้วเบราว์เซอร์จะเปิดหน้า GitHub ที่กรอกไว้ให้ ตรวจแล้วกด Create เอง\n"
+        tk.Label(self, font=("Tahoma", 8), justify="left", text="กดส่งแล้วเบราว์เซอร์จะเปิดหน้า GitHub ที่กรอกไว้ให้ ต้องล็อกอินแล้วกด Create เอง ถึงจะส่งจริง\n"
                  "แจ้งบั๊ก: log ล่าสุดคัดลอกไว้ให้แล้ว กด Ctrl+V ท้ายช่องข้อความในหน้านั้นด้วย\n"
                  "ทุกคนเห็นข้อความนี้ได้ อย่าใส่รหัสผ่าน (ใน log ตัดชื่อเครื่อง อีเมล และรหัสออกให้)\n"
                  "ไม่มีบัญชี GitHub: กดคัดลอก แล้วส่งให้คนที่ให้โปรแกรมมา").pack(anchor="w", padx=12)

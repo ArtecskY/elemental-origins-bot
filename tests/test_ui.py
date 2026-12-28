@@ -43,7 +43,7 @@ class T(unittest.TestCase):
         opened = []; ui.webbrowser.open = opened.append; (d / "log.txt").write_text("เก่า\n" * 500 + "ติดปัญหาล่าสุด\n", encoding="utf8")
         p.buttons["report"].invoke(); r = p.report; r.send.invoke(); self.assertEqual(opened, []); self.assertIn("พิมพ์ก่อน", errs[-1])
         r.text.insert("1.0", "บอทไม่ตีบอส"); r.copy.invoke(); self.assertIn("ติดปัญหาล่าสุด", clipboard())
-        r.send.invoke(); q = parse_qs(urlparse(opened[0]).query); self.assertEqual(q["title"], ["[บั๊ก] บอทไม่ตีบอส"]); self.assertIn("ติดปัญหาล่าสุด", q["body"][0]); self.assertLess(len(opened[0]), 7500)
+        r.send.invoke(); q = parse_qs(urlparse(opened[0]).query); self.assertEqual(q["title"], ["[บั๊ก] บอทไม่ตีบอส"]); self.assertIn("ติดปัญหาล่าสุด", q["body"][0]); self.assertLess(len(opened[0]), 4000)
         full = clipboard(); self.assertEqual(full.count("เก่า"), 299); self.assertIn("ติดปัญหาล่าสุด", full); self.assertIn("Ctrl+V", q["body"][0])
         real, ui.to_clip = ui.to_clip, lambda t: (_ for _ in ()).throw(OSError("clip"))
         p.buttons["report"].invoke(); r = p.report; r.text.insert("1.0", "คลิปบอร์ดเสีย"); r.send.invoke(); ui.to_clip = real; self.assertEqual(len(opened), 2)
@@ -65,6 +65,9 @@ class T(unittest.TestCase):
         self.assertLess(len(ui.report("บั๊ก", "ทดสอบ", ("ข" * 400 + "\n") * 500)[3]), 51000)
         title, body, link, full = ui.report("อยากได้เพิ่ม", "ทดสอบ", log)
         self.assertEqual(full, ""); self.assertNotIn("Ctrl", link); self.assertNotIn("Vhalzor", body)
+        for kind in ("บั๊ก", "อยากได้เพิ่ม"):
+            text = "ข้อความยาว" * 300; title, body, link, full = ui.report(kind, text, log)   # พิมพ์ยาวเกิน: วางเองทั้งหมด
+            self.assertLess(len(link), 4000); self.assertIn(text, full); self.assertIn("Ctrl%2BV", link)
 
 
 unittest.main()
