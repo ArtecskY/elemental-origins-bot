@@ -10,11 +10,11 @@ CFG = copy.deepcopy(DEFAULT)
 CFG.update(leave_before_seconds=12, owner_idle_seconds=5, stuck_seconds=5)
 
 def case(name, setup, until, check, limit=60, during=None, cfg=None):
-    if len(sys.argv) > 1 and sys.argv[1] not in name: return True
+    if len(sys.argv) > 1 and not any(x in name for x in sys.argv[1].split(',')): return True
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome", headless=True); pg = br.new_page(viewport={"width": 1280, "height": 900})
         pg.add_init_script(INIT); pg.goto((R / "tests/mock.html").as_uri()); pg.evaluate(setup)
-        B.Bot.RETRY = (2, 3, 4, 5); B.Bot.REST = 5; B.Bot.slot_file = Path(tempfile.mkdtemp()) / 'slot.txt'; B.Bot.kept_file = B.Bot.slot_file.with_name('targets.json'); ctl = B.Control(); lines = []; ctl.log = lambda t, alert=False: lines.append(t)
+        B.Bot.RETRY = (2, 3, 4, 5); B.Bot.REST = 5; B.Bot.slot_file = Path(tempfile.mkdtemp()) / 'slot.txt'; B.Bot.kept_file = B.Bot.slot_file.with_name('targets.json'); B.Bot.temple_file = B.Bot.slot_file.with_name('temple.json'); ctl = B.Control(); lines = []; ctl.log = lambda t, alert=False: lines.append(t)
         c = copy.deepcopy(cfg or CFG); c["url"] = pg.url; b = B.Bot(c, ctl, pg); t0 = time.time(); orig = pg.wait_for_timeout; st = {}
         def tick(ms):
             orig(ms)
@@ -42,6 +42,7 @@ def change(pg, ctl, st, t, lines):
     if t > 6 and "a" not in st: st["a"] = 1; ctl.new_cfg = {**CFG, "farm_map": "dark_fog", "bosses": ["snow"]}
 RING = {**CFG, "farm_mode": "material", "bosses": ["snow", "dark_fog"]}
 C = {"center": {**CFG, "bosses": ["death_valley"], "leave_before_seconds": 30}, "late_spot": {**CFG, "bosses": ["death_valley"]}, "boss_only": {**CFG, "bosses": ["death_valley"]}, "lock_boss": {**CFG, "bosses": ["death_valley"]}, "lock_fails": {**CFG, "bosses": ["death_valley"]}, "menu_hidden": {**CFG, "bosses": ["death_valley"]}, **{k: {**CFG, "blessing": "town_light"} for k in ("bless", "bless_active", "bless_keep", "bless_poor", "bless_touch", "bless_tap", "bless_hidden")},
+     **{k: {**CFG, "temple_level": "hard"} for k in ("temple_win", "temple_used", "temple_party", "temple_locked")},
      "mat_fog": {**RING, "craft": ["warlord_ancient_ring"]}, "mat_done": {**RING, "craft": ["warlord_ancient_ring"]},
      "back_mobs": {**CFG, "farm_mobs": ["Gravebone Scorpion"]}, "mobs": {**CFG, "farm_mobs": ["Gravebone Scorpion", "Dread Abyss Knight"]}}
 def at(sec, js):
@@ -72,7 +73,7 @@ CASES = [
  ("bless_keep", "G.bless=Date.now()+1200e3", "false", lambda g, l, s, c: "go town_light" not in g["log"], 14),
  ("bless_poor", "G.gold=520000", "false", lambda g, l, s, c: "go town_light" not in g["log"] and any("ยังไม่ไปรับบัฟ" in x for x in l), 14),
  ("auto_update", "0", "false", lambda g, l, s, c: c.restart.is_set() and any("กำลังอัปเดตเป็นรุ่น 9.9" in x for x in l), 25),
- ("lock_boss", "G.blind=1;G.bx=3000;G.by=1500;G.spawn={death_valley:Date.now()+20e3}", "G.chest>0&&G.gold>1012500", lambda g, l, s, c: g["hits"] == 1 and g["log"].count("route death_valley") == 1 and any("ล็อกเป้า" in x for x in l) and any("ได้ MVP" in x for x in l), 45),
+ ("lock_boss", "G.blind=1;G.bx=3000;G.by=1500;G.spawn={death_valley:Date.now()+20e3}", "G.chest>0&&G.gold>1016000", lambda g, l, s, c: g["hits"] == 1 and g["log"].count("route death_valley") == 1 and any("ล็อกเป้า" in x for x in l) and any("ได้ MVP" in x for x in l), 45),
  ("lock_fails", "G.blind=1;G.immune=1;G.bx=3000;G.by=1500;G.spawn={death_valley:Date.now()+20e3}", "false", lambda g, l, s, c: g["hits"] >= 3 and g["log"].count("route death_valley") >= 4 and not any("ติดปัญหา" in x for x in l), 75),
  ("boss_only", "G.targets.death_valley=['Bloodwing Gargoyle'];G.spawn={death_valley:Date.now()+20e3};G.drift=1", "false", lambda g, l, s, c: not g.get("stray") and g["log"].count("route death_valley") == 2 and g["targets"]["death_valley"] == ["Bloodwing Gargoyle", "Gorath, Doom Colossus"] and not B.Bot.kept_file.read_text(encoding="utf8").strip("{}"), 42),
  ("center", "G.spawn={death_valley:Date.now()+24e3};let o=W.boss;W.boss=()=>{if(cd('death_valley')!=='ACTIVE')G.at=[G.x,G.y];o()}", "G.chest>0", lambda g, l, s, c: abs(g["at"][0] - 2600) < 200 and abs(g["at"][1] - 1500) < 200 and g["chest"] == 1, 45),
@@ -99,6 +100,20 @@ CASES = [
  ("owner_touch", "0", "false", lambda g, l, s, c: "พักให้เจ้าของใช้จอ" in l and "ทำต่อ" in l, 16),
  ("wrong_channel", "document.querySelector('#map-channel').textContent='CH 1'", "false", lambda g, l, s, c: any("แชแนล" in x for x in l) and g["log"] == [], 4),
 ]
+day = lambda: json.loads(B.Bot.temple_file.read_text(encoding="utf8")) if B.Bot.temple_file.exists() else {}
+CASES += [
+ ("temple_win", "templeMock()", "G.T.entered&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["T"]["entered"] == 1 and g["T"]["level"] == "hard" and g["T"]["hits"] == 0 and g["T"]["door"] == "calm" and g["T"]["auto"] and day()["done"] and day()["tries"] == 1 and not any("ติดปัญหา" in x for x in l), 60),
+ ("temple_used", "templeMock({used:1})", "false", lambda g, l, s, c: g["T"]["entered"] == 0 and day()["done"] and g["log"].count("go capital") == 1 and g["map"] == "death_valley", 25),
+ ("temple_party", "templeMock({party:1})", "false", lambda g, l, s, c: g["T"]["entered"] == 0 and not day().get("done") and g["log"].count("go capital") == 1 and g["map"] == "death_valley", 25),
+ ("temple_locked", "templeMock({why:{hard:'ต้อง Lv.100'}})", "false", lambda g, l, s, c: g["T"]["entered"] == 0 and any("ต้อง Lv.100" in x for x in l) and g["map"] == "death_valley", 25),
+ ("temple_friends", "templeMock({inside:1})", "G.T.door&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["T"]["entered"] == 0 and g["T"]["hits"] == 0 and any("ชนะ" in x for x in l) and not any("ติดปัญหา" in x for x in l), 45),
+]
+CASES += [
+ ("giant_win", "giantMock({fold:1})", "G.N.closed&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: (n := g["N"]) and n["locks"] >= 3 and n["early"] < n["locks"] and n["broke"] == 0 and n["pots"] > 0 and any("บอสยักษ์จบ: เราทำดาเมจ" in x and "ตาย 1 ครั้ง" in x for x in l) and not any("ติดปัญหา" in x for x in l), 90),
+ ("giant_early", "giantMock({wait:900})", "false", lambda g, l, s, c: "go snow" not in g["log"] and not any("บอสยักษ์" in x for x in l), 14),
+ ("giant_off", "giantMock({wait:5})", "false", lambda g, l, s, c: "go snow" not in g["log"], 14),
+]
+C["giant_off"] = {**CFG, "giant_boss": False}
 if __name__ == "__main__":
     def chat(pg, ctl, st, t, lines):
         leave("W.boss();document.querySelector('#chat-input').focus();document.querySelector('#chat-input').value='hi'")(pg, ctl, st, t, lines)

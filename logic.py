@@ -37,6 +37,8 @@ DEFAULT = {'url': 'https://eleorigins.online/play',
  'craft': [],
  'max_mob_level': 99,
  'blessing': '',
+ 'temple_level': '',
+ 'giant_boss': True,
  'leave_before_seconds': 150,
  'owner_idle_seconds': 30,
  'stuck_seconds': 180,
@@ -187,6 +189,8 @@ def validate(cfg):
         e.append("เลเวลมอนสูงสุดต้องเป็นตัวเลขตั้งแต่ 1 ขึ้นไป")
     if cfg.get("blessing") and cfg["blessing"] not in BLESSINGS:
         e.append(f"ไม่รู้จักเมืองรับบัฟ: {cfg['blessing']}")
+    if cfg.get("temple_level") not in (None, "", "easy", "normal", "hard"):
+        e.append(f"ไม่รู้จักระดับวิหาร: {cfg['temple_level']}")
     p = cfg.get("potions", {})
     if p.get("town") not in TOWNS:
         e.append(f"ไม่รู้จักเมืองซื้อยา: {p.get('town')}")

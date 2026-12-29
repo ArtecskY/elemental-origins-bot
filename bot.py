@@ -11,6 +11,8 @@ from pathlib import Path
 
 from playwright.sync_api import Error as PWError, sync_playwright
 
+import giant
+import temple
 import update
 from game import INIT, Game, GameError, Interrupted
 from logic import (BLESSINGS, BOSS_MAPS, parse_countdown, BOSS_NAMES, DEFAULT, MAPS, MATERIALS, FarmWatch, Schedule, best_farm, describe,
@@ -54,6 +56,7 @@ class Bot:
     REST = 300                       # วินาทีที่พักก่อนลองใหม่ เมื่อแก้เองไม่สำเร็จ
     RETRY = (20, 60, 120, 300)       # วินาทีก่อนโหลดหน้าเกมใหม่แต่ละครั้ง
     kept_file = HERE / "targets.json"
+    temple_file = HERE / "temple.json"
     slot_file = HERE / "slot.txt"    # ช่องตัวละครที่เล่นล่าสุด ไม่มีข้อมูลล็อกอิน
 
     def __init__(self, cfg, ctl, page):
@@ -91,7 +94,8 @@ class Bot:
         self.game = Game(self.page, self.check, self.ctl.log, cfg["owner_idle_seconds"])
         self.sched = Schedule(cfg["bosses"])
         self.watch = FarmWatch(cfg["stuck_seconds"])
-        self.shop_after = self.bless_after = 0
+        self.shop_after = self.bless_after = self.temple_after = self.giant_after = 0
+        self.temple_day = temple.Day(self.temple_file)
         self.bless_other = None
         self.bless_until = self.bless_blind = 0      # พรหมดเมื่อไหร่ / เริ่มมองไม่เห็นไอคอนเมื่อไหร่
         self.farm_map, self.mobs = cfg["farm_map"], tuple(cfg["farm_mobs"])
@@ -289,7 +293,11 @@ class Bot:
             self.page.wait_for_timeout(1000)
 
     def tick(self):
+        if temple.inside(self.game.snap()):      # เจ้าของพาเข้าไปเองหรือกับเพื่อน ช่วยเล่นต่อจนจบ
+            return self.temple()
         self.game.tidy()
+        if self.cfg["giant_boss"] and time.time() >= self.giant_after and giant.due(giant.read(self.game)):
+            return self.giant()
         now, lead = time.time(), self.cfg["leave_before_seconds"]
         if now - self.sched.read_at > 300:
             self.read_board()
@@ -307,6 +315,9 @@ class Bot:
             return self.buy_potions()
         if self.cfg["blessing"] and time.time() >= self.bless_after and free > 90 and self.need_blessing():
             return self.get_blessing()
+        if self.cfg["temple_level"] and time.time() >= self.temple_after and free > 60 and self.temple_day.open() \
+                and not (self.cfg["giant_boss"] and giant.until_slot() < 1800):
+            return self.go_temple()
         self.farm()
 
     def read_board(self):
@@ -319,6 +330,39 @@ class Bot:
     def show_next(self):
         n = self.sched.next(time.time())
         self.ctl.next_boss = f"{BOSS_MAPS[n[0]]} {datetime.fromtimestamp(n[1]):%H:%M:%S}" if n else "-"
+
+    # ---------- บอสยักษ์ ----------
+    def giant(self):
+        def status(text):
+            self.ctl.status = text
+        if giant.read(self.game)["phase"] == "warn" and self.need_potions(999):
+            self.buy_potions()
+        self.ctl.log("ไปตีบอสยักษ์")
+        result = giant.play(self.game, self.ctl.log, status)
+        self.ctl.log(f"บอสยักษ์จบ: {result} · ของรางวัลอยู่ในจดหมาย ต้องกดรับเอง" if result else "บอสยักษ์จบแล้ว แต่ไม่เห็นแผงสรุป")
+        self.giant_after = time.time() + 60
+        self.watch.gold, self.sched.read_at = None, 0
+
+    # ---------- วิหารสี่ธาตุ ----------
+    def go_temple(self):
+        level = self.cfg["temple_level"]
+        self.temple_after = time.time() + 1800   # เข้าไม่ได้ค่อยลองใหม่ ไม่วนซ้ำ
+        self.ctl.status = "ไปวิหารสี่ธาตุ"
+        self.ctl.log(f"ไปลงวิหารสี่ธาตุ ระดับ{temple.LEVELS[level]}")
+        if temple.enter(self.game, level, self.temple_day, self.ctl.log):
+            self.temple_day.set(tries=self.temple_day.get()["tries"] + 1)
+            self.temple()
+
+    def temple(self):
+        def status(text):
+            self.ctl.status = text
+        result = temple.play(self.game, self.ctl.log, status)
+        if result == "won":
+            self.temple_day.set(done=True)
+        elif self.cfg["temple_level"] and not self.temple_day.open():
+            self.ctl.log("วันนี้ไม่ลงวิหารเองแล้ว")
+        self.temple_after = time.time() + 60
+        self.watch.gold, self.sched.read_at = None, 0
 
     # ---------- ล่าบอส ----------
     def hunt(self, m):

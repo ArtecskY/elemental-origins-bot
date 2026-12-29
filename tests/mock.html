@@ -59,5 +59,39 @@ function channels(){const r=layer('chw','<section role="dialog" style="width:300
  const go=n=>{r.shut();G.log.push('ch '+n);$('#map-channel').textContent='CH '+n;G.auto=false};
  r.querySelectorAll('[data-chw-move]').forEach(b=>b.onclick=()=>{const n=+b.dataset.chwMove;if(n!==3)return go(n);const c=document.createElement('div');c.className='ch3-card-root';c.style='position:fixed;inset:0;z-index:10';c.innerHTML='<button class="ch3-go">ไปแชนเนล 3</button>';c.firstChild.onclick=()=>{c.remove();go(3)};document.body.append(c)})}
 $('#map-channel').onclick=channels;
+/* วิหารสี่ธาตุ: ห้องดินมีวงเตือน 2 ลูกใต้เท้า -> ประตู -> เจ้าวิหาร -> สรุปผล เดินด้วย WASD */
+function templeMock(o={}){const T=G.T={hits:0,entered:0,door:'',why:{},...o};M.temple='วิหารสี่ธาตุ';
+ const b=document.createElement('button');b.dataset.action='dungeons-open';b.textContent='ดันเจี้ยน';$('#hud').append(b);let lv='normal';
+ const lobby=()=>{L.innerHTML=`<i class="tp-right ${T.used?'is-used':'is-free'}"></i>${T.party?'<i class="tp-members">x</i>':''}`+['easy','normal','hard'].map(k=>`<button data-tp-level="${k}" class="${k===lv?'is-on':''}">${k}<em>${T.why[k]||''}</em></button>`).join('')+'<button data-tp-go>เข้า</button>';
+  L.querySelectorAll('[data-tp-level]').forEach(e=>e.onclick=()=>{lv=e.dataset.tpLevel;lobby()});L.querySelector('[data-tp-go]').onclick=()=>{T.level=lv;T.entered++;begin()}};
+ b.onclick=()=>{L.innerHTML='<button data-dgh-go="temple">วิหาร</button>';L.firstChild.onclick=lobby};
+ const down={},feet=()=>({x:G.x,y:G.y+42});for(const t of ['keydown','keyup'])addEventListener(t,e=>{if('wasd'.includes(e.key))down[e.key]=t==='keydown'});
+ let last=Date.now();setInterval(()=>{const n=Date.now(),d=(n-last)/1000*260;last=n;if(G.map!=='temple')return;G.x+=((down.d?1:0)-(down.a?1:0))*d;G.y+=((down.s?1:0)-(down.w?1:0))*d;paint()},30);
+ const begin=()=>{L.innerHTML='';G.map='temple';G.x=1280;G.y=760;G.auto=false;paint();let state='fight',zone='earth',casts=[],until=Date.now()+5500,n=0,next=Date.now()+600;
+  const door={calm:{x:1500,y:700},trial:{x:900,y:700}};
+  const run=setInterval(()=>{const now=Date.now(),p=feet();
+   if(state==='fight'&&zone==='earth'&&n<2&&now>next){casts=[{id:'c'+ ++n,name:'หินถล่ม',weight:'heavy',startsAt:now,endsAt:now+1700,zones:[{shape:'circle',x:p.x,y:p.y,radius:150}]}];next=now+2300}
+   for(const c of casts)if(!c.done&&now>=c.endsAt){c.done=1;if(Math.hypot(p.x-c.zones[0].x,(p.y-c.zones[0].y)*2)<=150)T.hits++}
+   if(state==='fight'&&now>until){if(zone==='earth'){state='doors';casts=[]}else{state='won';T.auto=G.auto;const s=document.createElement('div');s.className='tp-summary';s.style='position:fixed;top:200px;left:200px';s.innerHTML='ชนะแล้ว ได้หีบ 1<button class="is-primary">กลับ</button>';
+     s.querySelector('button').onclick=()=>{s.remove();clearInterval(run);G.map='capital';G.auto=false};document.body.append(s)}}
+   if(state==='doors')for(const k in door)if(Math.hypot(p.x-door[k].x,p.y-door[k].y)<40){T.door=k;state='fight';zone='hall';until=now+2500}
+   window.fetch('/api/temple').then(r=>r.json()).catch(()=>0)},250);
+  T.reply=()=>({temple:{state,serverNow:Date.now(),zone:{id:zone,seq:zone==='earth'?1:2},casts,floors:[],enemies:[],doors:state==='doors'?door:null},me:{}})};
+ const f0=window.fetch;window.fetch=async(u,...a)=>u==='/api/temple'?new Response(JSON.stringify(T.reply())):f0(u,...a);if(o.inside)begin()}
+/* บอสยักษ์: ป้าย #eo-inv, ปุ่มพาเดิน/ล็อกเป้า, หลุดเป้า 1 ครั้ง ตาย 1 ครั้ง แล้วแผงสรุป เปิด AUTO ระหว่างเดิน = เดินไม่ถึง */
+function giantMock(o={}){const N=G.N={wait:12,map:'snow',locks:0,walks:0,broke:0,pots:0,dmg:0,early:0,...o},at=Date.now()+N.wait*1e3,S=[2000,1200];let lock=0,walk=0,hp=4618,done=0,lost=0,died=0;
+ const r=document.createElement('section');r.id='eo-inv';r.style='position:fixed;right:0;top:0;background:#fd8';r.innerHTML='<button class="inv-chip">c</button><div class="inv-head"><b class="inv-time"></b></div><span class="inv-pct"></span><span class="inv-line"><span class="inv-label"></span><b class="inv-value"></b></span><span class="inv-line"><span class="inv-label"></span><b class="inv-value"></b></span><button class="inv-go"></button>';document.body.append(r);
+ const q=s=>r.querySelector(s),far=()=>Math.hypot(G.x-S[0],G.y-S[1])>420;r.dataset.kind=o.fold?'chip':'banner';q('.inv-chip').onclick=()=>r.dataset.kind='banner';
+ $('.s4').addEventListener('click',()=>{N.pots++;if(hp>0)hp=Math.min(4618,hp+300)});
+ q('.inv-go').onclick=()=>{if(G.map!==N.map)return;if(Date.now()<at){if(far())walk=1;return}if(far()){walk=1;N.walks++;return}lock=1;N.locks++;if(G.auto)N.early++};
+ const t=setInterval(()=>{const live=Date.now()>=at,here=G.map===N.map;if(done)return;
+  if(walk&&here){if(G.auto){walk=0;N.broke++}else{G.x+=Math.sign(S[0]-G.x)*120;G.y+=Math.sign(S[1]-G.y)*Math.min(120,Math.abs(S[1]-G.y));if(!far())walk=0}}
+  if(live&&here&&lock&&G.auto&&hp>0){N.dmg+=4e5;hp-=150;if(N.dmg>=2e6&&!lost){lost=1;lock=0}if(N.dmg>=4e6&&!died){died=1;hp=0;lock=0;setTimeout(()=>{G.map='town_dark';G.auto=false;hp=4618;paint()},1500)}}
+  $('#hp-text').textContent=`${Math.max(0,hp)} / 4618`;r.dataset.phase=live?'live':'warn';if(r.dataset.kind!=='chip')r.dataset.kind=live&&here?'bar':'banner';
+  const s=Math.max(0,Math.ceil(((live?at+900e3:at)-Date.now())/1000));q('.inv-time').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;q('.inv-pct').textContent=(100-N.dmg/8e4).toFixed(1)+'%';
+  const [a,b]=r.querySelectorAll('.inv-line'),L2=(e,k,v)=>{e.hidden=!k;e.children[0].textContent=k;e.children[1].textContent=v};
+  if(live&&here){L2(a,N.dmg?'ดาเมจ':'ตีบอสเพื่อรับรางวัล',N.dmg?(N.dmg/1e6).toFixed(1)+'M':'');L2(b,N.dmg?'อันดับ':'','#2')}else{L2(a,'แมพของคุณ',M[N.map]);L2(b,'','')}
+  const g=live&&here?far()?'ไปที่บอส':N.dmg?'':'ตีบอส':'ไปที่บอส';q('.inv-go').textContent=g||'ตีบอส';q('.inv-go').hidden=!g;
+  if(N.dmg>=8e6){done=1;clearInterval(t);r.hidden=true;setTimeout(()=>{const c=document.createElement('section');c.id='eo-inv-card';c.style='position:fixed;top:150px;left:200px;background:#fff;z-index:8';c.innerHTML='ชนะแล้ว! บอสยักษ์ทั้งสามล้มลง <button class="inv-card-ok">ตกลง</button>';c.querySelector('button').onclick=()=>{N.closed=1;c.remove()};document.body.append(c)},800)}},200)}
 for(const t of ['keydown','keyup','keypress'])$('#chat-input').addEventListener(t,e=>e.stopPropagation());
 </script>

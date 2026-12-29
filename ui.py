@@ -145,6 +145,10 @@ class Settings(tk.Toplevel):
         self.boss_box = self.group(left, "บอสที่จะล่า (ตัวบนสำคัญกว่า ถ้าเวลาชนกัน)")
         self.draw_bosses()
 
+        f = self.group(left, "บอสยักษ์บุกเมือง (ปกติ 13:00 และ 21:00)")
+        self.giant = tk.BooleanVar(self, cfg["giant_boss"])
+        tk.Checkbutton(f, text="ไปตีทุกรอบ ที่แมพตามเลเวลของตัวละคร", variable=self.giant).grid(row=0, column=0, columnspan=2, sticky="w")
+
         f = self.group(left, "เวลาและแชแนล")
         self.channel = self.number(f, 1, "แชแนล", cfg["channel"])
         self.lead = self.number(f, 2, "ออกไปรอก่อนบอสเกิด (วินาที)", cfg["leave_before_seconds"])
@@ -155,6 +159,9 @@ class Settings(tk.Toplevel):
         self.bless = self.choice(f, 0, "บัฟที่จะรับ", {"": "ไม่รับ", **{
             t: f"{w} · {MAPS[t]} · {c:,} G" for t, (w, c) in BLESSINGS.items()}}, cfg["blessing"])
         self.bless.box.config(width=36)
+
+        f = self.group(left, "วิหารสี่ธาตุ (ลงคนเดียววันละครั้ง ระหว่างลงจะไม่ได้ไปบอส)")
+        self.temple = self.choice(f, 0, "ลงเองที่ระดับ", {"": "ไม่ลงเอง", "easy": "ง่าย", "normal": "ปกติ", "hard": "ยาก"}, cfg["temple_level"])
 
         f = self.group(right, "ฟาร์มระหว่างรอบบอส")
         self.mode = tk.StringVar(self, cfg["farm_mode"])
@@ -281,7 +288,7 @@ class Settings(tk.Toplevel):
         return {**self.cfg, "configured": True,
                 "bosses": [m for m in self.order if self.picked[m].get()], "farm_map": self.farm(),
                 "farm_mode": self.mode.get(), "farm_mobs": [n for n, v in self.mobs.items() if v.get()],
-                "craft": list(self.craft), "max_mob_level": self.mob_level(), "blessing": self.bless(),
+                "craft": list(self.craft), "max_mob_level": self.mob_level(), "blessing": self.bless(), "temple_level": self.temple(), "giant_boss": self.giant.get(),
                 "channel": self.channel(), "leave_before_seconds": self.lead(),
                 "owner_idle_seconds": self.idle(), "stuck_seconds": self.stuck(),
                 "potions": {"auto_buy": self.buy.get(), "town": self.town(), "hp_item": self.hp(), "mp_item": self.mp(),
