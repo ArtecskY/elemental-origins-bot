@@ -224,15 +224,26 @@ class Game:
                 box = self.page.locator(f'label:has([data-auto-monster][value="{name}"])').first
                 self._act(lambda: box.click(timeout=3000))
                 self.pause(0.2)
-        toggle = self.page.locator("#auto-target-boss")
-        if toggle.count() and not toggle.is_checked():
-            self.click("label:has(#auto-target-boss)")
-            self.pause(0.2)
+        self.tick_boss()
         done = self.page.evaluate(read)
         self.close()
         if done != want:
             raise GameError("ตั้งเป้าหมาย AUTO ไม่สำเร็จ")
         return [n for n, on in now.items() if on and n != boss]
+
+    def tick_boss(self):
+        toggle = self.page.locator("#auto-target-boss")
+        if toggle.count() and not toggle.is_checked():
+            self.click("label:has(#auto-target-boss)")
+            self.pause(0.2)
+
+    def allow_bosses(self):
+        """เปิดสวิตช์ให้ AUTO ตีบอสและมินิบอส ถ้าปิดอยู่ AUTO จะไม่ตีบอสในดันเจี้ยน"""
+        self.open("settings", '[data-settings-tab="combat"]')
+        self.click('[data-settings-tab="combat"]')
+        self.pause(0.4)
+        self.tick_boss()
+        self.close()
 
     # ---------- เข้าเกม ----------
     def enter(self, slot):

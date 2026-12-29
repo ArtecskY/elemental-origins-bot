@@ -1,16 +1,17 @@
 {
- "version": "3.0",
- "released": "2026-12-29 15:56",
+ "version": "3.1",
+ "released": "2026-12-29 16:19",
  "files": {
-  "bot.py": "50b294bd87ef864c0c05e460c6a6a3bda18c11d6f82e54d01fc4249a60b9014f",
-  "game.py": "73b970f73fc14424b4e77081b15fff68756417c73e3ee05d14216927f8a6ccab",
-  "logic.py": "a2367e429ecebbb13fd22d16d84d9ebecd457393ffcc643336b052b3e08d3fee",
-  "ui.py": "2ee23656140152f668c92957343c8a00d79d2beae2b180b51c83507c3b0aaddf",
-  "temple.py": "19abac4f0681f21970b4aed3fc79ffd1160650dec1d876bdcd514bc8855202f3",
+  "bot.py": "5a8a6752063904441c32d16e49bdf7d46423ccb212e7450cd240b4ee56a4b970",
+  "game.py": "1b51418abfa85fd2d4b80f8a613700cbf15d35b363393e86baab31d0b5d48cc7",
+  "logic.py": "33e109958ec4100c24dd131a7dedd6b93839b60df7da6fa18963b0010da0d6c1",
+  "ui.py": "b2594adf18e090dae0526d59cc8ab82f8b4eb07034c58118f7f65dda05a23822",
+  "temple.py": "418a7e2b8fd68b501207d90a92395dc98c99f4cfa52c7108d4fb445b5f7a664e",
   "giant.py": "04815dd6db86a847ec339ac0cca3ed3720245a6fb9f4abe8f74fead86ae83f3c",
+  "cave.py": "fd4bf354da368b13b823b66b2a3e4d113ebd4980c39d7ac626deb64deca79281",
   "update.py": "a03ed2865217b0afb23b94d1ef91b5d045535d1ebf7b52321ec5066d661d25cc",
   "recipes.json": "06d3dba4dea2cafe86cba3407ed7f0490c4661828f5756eb58d75a523efaebb9",
   "requirements.txt": "c71c43f79d2fd4e5ee1f3c22429287fbbc8935dfa24f64a0e821a0deb29b86c4",
-  "README.md": "b74d27358e180cbfe6d496db9d8a662ca872c431c485afbd01a307100324974d"
+  "README.md": "482bc8852480dba3dcfbc3eeb84f260a0203edd808097e0ddbdb3db312cc8ae8"
  }
 }

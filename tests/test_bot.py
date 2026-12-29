@@ -14,7 +14,7 @@ def case(name, setup, until, check, limit=60, during=None, cfg=None):
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome", headless=True); pg = br.new_page(viewport={"width": 1280, "height": 900})
         pg.add_init_script(INIT); pg.goto((R / "tests/mock.html").as_uri()); pg.evaluate(setup)
-        B.Bot.RETRY = (2, 3, 4, 5); B.Bot.REST = 5; B.Bot.slot_file = Path(tempfile.mkdtemp()) / 'slot.txt'; B.Bot.kept_file = B.Bot.slot_file.with_name('targets.json'); B.Bot.temple_file = B.Bot.slot_file.with_name('temple.json'); ctl = B.Control(); lines = []; ctl.log = lambda t, alert=False: lines.append(t)
+        B.Bot.RETRY = (2, 3, 4, 5); B.Bot.REST = 5; B.Bot.slot_file = Path(tempfile.mkdtemp()) / 'slot.txt'; B.Bot.kept_file = B.Bot.slot_file.with_name('targets.json'); B.Bot.temple_file = B.Bot.slot_file.with_name('temple.json'); B.Bot.cave_file = B.Bot.slot_file.with_name('cave.json'); ctl = B.Control(); lines = []; ctl.log = lambda t, alert=False: lines.append(t)
         c = copy.deepcopy(cfg or CFG); c["url"] = pg.url; b = B.Bot(c, ctl, pg); t0 = time.time(); orig = pg.wait_for_timeout; st = {}
         def tick(ms):
             orig(ms)
@@ -114,6 +114,12 @@ CASES += [
  ("giant_off", "giantMock({wait:5})", "false", lambda g, l, s, c: "go snow" not in g["log"], 14),
 ]
 C["giant_off"] = {**CFG, "giant_boss": False}
+CASES += [
+ ("cave_win", "caveMock()", "G.C.runs===2&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["C"]["opened"] == 2 and g.get("bossOn") and g["C"]["level"] == "hard" and g["C"]["hits"] == 0 and sum("ถ้ำเขาวงกต: ชนะ" in x for x in l) == 2 and not any("ติดปัญหา" in x for x in l), 90),
+ ("cave_used", "caveMock({left:0})", "false", lambda g, l, s, c: g["C"]["runs"] == 0 and g["log"].count("go origin") == 1 and g["map"] == "death_valley" and any("หมดแล้ว" in x for x in l), 25),
+ ("cave_party", "caveMock({party:3})", "false", lambda g, l, s, c: g["C"]["runs"] == 0 and g["log"].count("go origin") == 1 and g["map"] == "death_valley", 25),
+]
+C.update({k: {**CFG, "cave_level": "hard"} for k in ("cave_win", "cave_used", "cave_party")})
 if __name__ == "__main__":
     def chat(pg, ctl, st, t, lines):
         leave("W.boss();document.querySelector('#chat-input').focus();document.querySelector('#chat-input').value='hi'")(pg, ctl, st, t, lines)

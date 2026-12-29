@@ -24,8 +24,8 @@ LOBBY = """() => ({
 class Day:
     """จำว่าวันนี้ลงไปกี่รอบแล้ว วันใหม่ตามเวลาไทย"""
 
-    def __init__(self, path):
-        self.path = path
+    def __init__(self, path, tries=TRIES):
+        self.path, self.tries = path, tries
         try:
             self.data = json.loads(path.read_text(encoding="utf8"))
         except (OSError, ValueError):
@@ -43,7 +43,7 @@ class Day:
 
     def open(self):
         d = self.get()
-        return not d["done"] and d["tries"] < TRIES
+        return not d["done"] and d["tries"] < self.tries
 
 
 def inside(snap):

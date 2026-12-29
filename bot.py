@@ -11,6 +11,7 @@ from pathlib import Path
 
 from playwright.sync_api import Error as PWError, sync_playwright
 
+import cave
 import giant
 import temple
 import update
@@ -57,6 +58,7 @@ class Bot:
     RETRY = (20, 60, 120, 300)       # วินาทีก่อนโหลดหน้าเกมใหม่แต่ละครั้ง
     kept_file = HERE / "targets.json"
     temple_file = HERE / "temple.json"
+    cave_file = HERE / "cave.json"
     slot_file = HERE / "slot.txt"    # ช่องตัวละครที่เล่นล่าสุด ไม่มีข้อมูลล็อกอิน
 
     def __init__(self, cfg, ctl, page):
@@ -94,8 +96,9 @@ class Bot:
         self.game = Game(self.page, self.check, self.ctl.log, cfg["owner_idle_seconds"])
         self.sched = Schedule(cfg["bosses"])
         self.watch = FarmWatch(cfg["stuck_seconds"])
-        self.shop_after = self.bless_after = self.temple_after = self.giant_after = 0
+        self.shop_after = self.bless_after = self.temple_after = self.giant_after = self.cave_after = 0
         self.temple_day = temple.Day(self.temple_file)
+        self.cave_day = temple.Day(self.cave_file, 2)
         self.bless_other = None
         self.bless_until = self.bless_blind = 0      # พรหมดเมื่อไหร่ / เริ่มมองไม่เห็นไอคอนเมื่อไหร่
         self.farm_map, self.mobs = cfg["farm_map"], tuple(cfg["farm_mobs"])
@@ -295,6 +298,8 @@ class Bot:
     def tick(self):
         if temple.inside(self.game.snap()):      # เจ้าของพาเข้าไปเองหรือกับเพื่อน ช่วยเล่นต่อจนจบ
             return self.temple()
+        if cave.inside(self.game.snap()):
+            return self.cave()
         self.game.tidy()
         if self.cfg["giant_boss"] and time.time() >= self.giant_after and giant.due(giant.read(self.game)):
             return self.giant()
@@ -318,6 +323,9 @@ class Bot:
         if self.cfg["temple_level"] and time.time() >= self.temple_after and free > 60 and self.temple_day.open() \
                 and not (self.cfg["giant_boss"] and giant.until_slot() < 1800):
             return self.go_temple()
+        if self.cfg["cave_level"] and time.time() >= self.cave_after and free > 60 and self.cave_day.open() \
+                and not (self.cfg["giant_boss"] and giant.until_slot() < 900):
+            return self.go_cave()
         self.farm()
 
     def read_board(self):
@@ -362,6 +370,23 @@ class Bot:
         elif self.cfg["temple_level"] and not self.temple_day.open():
             self.ctl.log("วันนี้ไม่ลงวิหารเองแล้ว")
         self.temple_after = time.time() + 60
+        self.watch.gold, self.sched.read_at = None, 0
+
+    # ---------- ถ้ำเขาวงกต ----------
+    def go_cave(self):
+        level = self.cfg["cave_level"]
+        self.cave_after = time.time() + 1800     # เข้าไม่ได้ค่อยลองใหม่ ไม่วนซ้ำ
+        self.ctl.status = "ไปถ้ำเขาวงกต"
+        self.ctl.log(f"ไปลงถ้ำเขาวงกต ระดับ{cave.LEVELS[level]}")
+        if cave.enter(self.game, level, self.cave_day, self.ctl.log):
+            self.cave_day.set(tries=self.cave_day.get()["tries"] + 1)
+            self.cave()
+
+    def cave(self):
+        def status(text):
+            self.ctl.status = text
+        cave.play(self.game, self.ctl.log, status)
+        self.cave_after = time.time() + 5
         self.watch.gold, self.sched.read_at = None, 0
 
     # ---------- ล่าบอส ----------
