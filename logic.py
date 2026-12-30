@@ -203,9 +203,7 @@ def plan_purchase(have, minimum, amount, price, gold, keep, budget):
 
 def validate(cfg):
     e = []
-    b = cfg.get("bosses") or []
-    if not b:
-        e.append("ต้องเลือกบอสอย่างน้อย 1 ตัว (bosses)")
+    b = cfg.get("bosses") or []      # ว่างได้ = ฟาร์มอย่างเดียว
     e += [f"ไม่รู้จักแมพบอส: {m}" for m in b if m not in BOSS_MAPS]
     if cfg.get("farm_map") not in FARM_MAPS:
         e.append(f"ไม่รู้จักแมพฟาร์ม: {cfg.get('farm_map')}")

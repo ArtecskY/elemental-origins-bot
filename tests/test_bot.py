@@ -128,6 +128,9 @@ CASES += [
 ]
 C.update({"mini_boss": {**CFG, "bosses": ["snow#m"]}, "isle_boss": {**CFG, "bosses": ["astral_isles#2"]}, "two_bosses": {**CFG, "bosses": ["snow", "snow#m"]},
           "isle_farm": {**CFG, "farm_map": "astral_isles", "farm_mobs": ["Void Manta", "Astral Templar"]}})
+CASES += [("farm_only", "G.spawn={death_valley:Date.now()-1e3,snow:Date.now()+5e3}", "G.auto&&G.gold>1004000&&G.map==='death_valley'",
+           lambda g, l, s, c: not any(x.startswith("route") for x in g["log"]) and "Gorath" not in str(g["targets"].get("death_valley")) and not any("ติดปัญหา" in x or "ออกไปรอ" in x for x in l), 40)]
+C["farm_only"] = {**CFG, "bosses": []}
 if __name__ == "__main__":
     def chat(pg, ctl, st, t, lines):
         leave("W.boss();document.querySelector('#chat-input').focus();document.querySelector('#chat-input').value='hi'")(pg, ctl, st, t, lines)

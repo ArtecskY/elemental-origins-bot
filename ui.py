@@ -145,7 +145,7 @@ class Settings(tk.Toplevel):
         self.order += [m for m in BOSS_MAPS if m not in self.order]
         self.order.sort(key=lambda m: "#m" in m)
         self.picked = {m: tk.BooleanVar(self, m in cfg["bosses"]) for m in BOSS_MAPS}
-        self.boss_box = self.group(left, "บอสที่จะล่า (ตัวบนสำคัญกว่า ถ้าเวลาชนกัน)")
+        self.boss_box = self.group(left, "บอสที่จะล่า (ตัวบนมาก่อน · ไม่ติ๊กเลย = ฟาร์มอย่างเดียว)")
         self.draw_bosses()
 
         f = self.group(left, "บอสยักษ์บุกเมือง (ปกติ 13:00 และ 21:00)")
@@ -286,6 +286,10 @@ class Settings(tk.Toplevel):
                                text=f"{BOSS_MAPS[m]} Lv.{LEVELS[m]} · {place}").grid(row=i + 1, column=col, sticky="w")
                 tk.Button(self.boss_box, text="▲", font=("Tahoma", 7), state="normal" if i else "disabled",
                           command=lambda i=i, mini=mini: self.raise_boss(i, mini)).grid(row=i + 1, column=col + 1, padx=6)
+
+        self.none_button = tk.Button(self.boss_box, text="เอาติ๊กออกทั้งหมด (ฟาร์มอย่างเดียว)", font=("Tahoma", 8),
+                                     command=lambda: [v.set(False) for v in self.picked.values()])
+        self.none_button.grid(row=len(self.kind(True)) + 1, column=2, sticky="w")
 
     def kind(self, mini):
         return [m for m in self.order if ("#m" in m) == mini]

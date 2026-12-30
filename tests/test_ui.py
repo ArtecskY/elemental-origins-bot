@@ -22,8 +22,7 @@ class T(unittest.TestCase):
         p.open_settings(); s = p.settings
         s.minimum.var.set("abc"); s.submit(); self.assertTrue(errs and "ตัวเลข" in errs[-1]); self.assertFalse(path.exists())
         s.minimum.var.set("1,50"); s.minimum.var.set("150")
-        for v in s.picked.values(): v.set(False)
-        s.submit(); self.assertIn("บอส", errs[-1])
+        s.none_button.invoke(); self.assertFalse(any(v.get() for v in s.picked.values())); self.assertEqual(validate({**DEFAULT, "bosses": []}), [])
         s.picked["snow"].set(True); s.picked["jungle"].set(True)
         while s.order.index("snow"): s.raise_boss(s.order.index("snow"))
         s.mode.set("material"); s.submit(); self.assertIn("คราฟ", errs[-1]); s.mode.set("gold")

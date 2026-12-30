@@ -304,7 +304,7 @@ class Bot:
         if self.cfg["giant_boss"] and time.time() >= self.giant_after and giant.due(giant.read(self.game)):
             return self.giant()
         now, lead = time.time(), self.cfg["leave_before_seconds"]
-        if now - self.sched.read_at > 300:
+        if self.cfg["bosses"] and now - self.sched.read_at > 300:
             self.read_board()
         target = self.sched.due(time.time(), lead)
         if target:
@@ -442,7 +442,8 @@ class Bot:
         if m in self.targets and mobs in ((), self.targets[m]) and not old:
             return
         try:
-            boss = "" if m == "astral_isles" else BOSS_NAMES[m]      # บอสหมู่เกาะอยู่คนละเกาะ AUTO จะเดินฝ่ามอนไปหา
+            # บอสหมู่เกาะอยู่คนละเกาะ AUTO จะเดินฝ่ามอนไปหา ส่วนคนที่ไม่ล่าบอสเลยก็ไม่ต้องติ๊กบอสให้
+            boss = "" if m == "astral_isles" or not self.cfg["bosses"] else BOSS_NAMES[m]
             self.game.set_targets(boss, mobs or old)
             self.keep(m, None)
         except (GameError, PWError) as e:
