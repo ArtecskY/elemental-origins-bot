@@ -8,10 +8,12 @@ from tkinter import messagebox, ttk
 from urllib.parse import urlencode
 
 import update
-from logic import BLESSINGS, BOSS_MAPS, DATA, MAPS, MOBS, RECIPES, TOWNS, validate
+from logic import BLESSINGS, BOSS_MAPS, DATA, FARM_MAPS, MAPS, MOBS, RECIPES, TOWNS, boss_map, validate
 
 LEVELS = {"origin": 20, "harbor": 24, "lava": 32, "snow": 45, "jungle": 70, "dark_fog": 90,
-          "death_valley": 99, "spirit_lake": 120, "abandoned_mine": 140, "ruined_castle": 150}
+          "death_valley": 99, "spirit_lake": 120, "abandoned_mine": 140, "ruined_castle": 150, "astral_isles": 200, "astral_isles#2": 170, "astral_isles#3": 185,
+          "origin#m": 14, "harbor#m": 22, "lava#m": 30, "snow#m": 42, "jungle#m": 62, "dark_fog#m": 82, "death_valley#m": 97,
+          "spirit_lake#m": 112, "abandoned_mine#m": 134, "ruined_castle#m": 149, "astral_isles#m": 162, "astral_isles#m2": 191}
 HP = {"potion_small": "Scarlet (120 HP)", "potion_medium": "Crimson (360 HP)", "potion_large": "Royal (900 HP)",
       "celestial_health_elixir": "Celestial (2,500 HP)"}
 MP = {"mana_potion": "Azure (90 MP)", "greater_mana_potion": "Royal (260 MP)", "celestial_mana_elixir": "Celestial (750 MP)"}
@@ -20,7 +22,7 @@ PIECES = {"weapon": "อาวุธ", "armor": "เกราะ", "helmet": "�
 FONT = ("Tahoma", 10)
 
 
-ISSUES = "https://github.com/ArtecskY/elemental-origins-bot/issues/new"
+ISSUES = "https://github.com/ArtecskY/testelement-project/issues/new"
 
 
 LINK = 4000             # ลิงก์ยาวกว่านี้ GitHub ขึ้น error 500 ถ้ายังไม่ได้ล็อกอิน
@@ -141,6 +143,7 @@ class Settings(tk.Toplevel):
 
         self.order = [m for m in cfg["bosses"] if m in BOSS_MAPS]
         self.order += [m for m in BOSS_MAPS if m not in self.order]
+        self.order.sort(key=lambda m: "#m" in m)
         self.picked = {m: tk.BooleanVar(self, m in cfg["bosses"]) for m in BOSS_MAPS}
         self.boss_box = self.group(left, "บอสที่จะล่า (ตัวบนสำคัญกว่า ถ้าเวลาชนกัน)")
         self.draw_bosses()
@@ -168,7 +171,7 @@ class Settings(tk.Toplevel):
         self.mode = tk.StringVar(self, cfg["farm_mode"])
         for i, (k, t) in enumerate((("gold", "ฟาร์มทอง"), ("material", "ฟาร์มวัตถุดิบ"))):
             tk.Radiobutton(f, text=t, variable=self.mode, value=k, font=FONT).grid(row=0, column=i, sticky="w")
-        self.farm = self.choice(f, 1, "แมพฟาร์มทอง", {m: MAPS[m] for m in BOSS_MAPS}, cfg["farm_map"])
+        self.farm = self.choice(f, 1, "แมพฟาร์มทอง / EXP", {m: MAPS[m] for m in FARM_MAPS}, cfg["farm_map"])
         self.farm.box.bind("<<ComboboxSelected>>", lambda e: self.draw_mobs([]))
         self.mob_box = tk.Frame(f)
         self.mob_box.grid(row=2, column=0, columnspan=2, sticky="w")
@@ -275,14 +278,24 @@ class Settings(tk.Toplevel):
     def draw_bosses(self):
         for w in self.boss_box.winfo_children():
             w.destroy()
-        for i, m in enumerate(self.order):
-            tk.Checkbutton(self.boss_box, variable=self.picked[m], font=FONT,
-                           text=f"{BOSS_MAPS[m]} Lv.{LEVELS[m]} · {MAPS[m]}").grid(row=i, column=0, sticky="w")
-            tk.Button(self.boss_box, text="▲", font=("Tahoma", 7), state="normal" if i else "disabled",
-                      command=lambda i=i: self.raise_boss(i)).grid(row=i, column=1, padx=6)
+        for col, mini in ((0, False), (2, True)):            # มินิบอสแยกคอลัมน์ขวา ไม่อย่างนั้นหน้าต่างสูงล้นจอ
+            tk.Label(self.boss_box, text="มินิบอส (เกิดทุก 15 นาที)" if mini else "บอสใหญ่ (เกิดทุก 30 นาที)", font=FONT).grid(row=0, column=col, sticky="w")
+            for i, m in enumerate(self.kind(mini)):
+                place = MAPS[boss_map(m)]
+                tk.Checkbutton(self.boss_box, variable=self.picked[m], font=FONT,
+                               text=f"{BOSS_MAPS[m]} Lv.{LEVELS[m]} · {place}").grid(row=i + 1, column=col, sticky="w")
+                tk.Button(self.boss_box, text="▲", font=("Tahoma", 7), state="normal" if i else "disabled",
+                          command=lambda i=i, mini=mini: self.raise_boss(i, mini)).grid(row=i + 1, column=col + 1, padx=6)
 
-    def raise_boss(self, i):
-        self.order[i - 1], self.order[i] = self.order[i], self.order[i - 1]
+    def kind(self, mini):
+        return [m for m in self.order if ("#m" in m) == mini]
+
+    def raise_boss(self, i, mini=False):
+        """เลื่อนขึ้นภายในกลุ่มเดียวกัน บอสใหญ่มาก่อนมินิบอสเสมอ"""
+        big, small = self.kind(False), self.kind(True)
+        part = small if mini else big
+        part[i - 1], part[i] = part[i], part[i - 1]
+        self.order = big + small
         self.draw_bosses()
 
     def read(self):

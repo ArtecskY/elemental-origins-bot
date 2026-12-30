@@ -2,7 +2,7 @@
 import math
 import time
 from playwright.sync_api import Error as PWError
-from logic import MAPS, map_id, parse_countdown
+from logic import ISLES, MAPS, isle_of, map_id, parse_countdown
 
 INIT = """
 (() => { if (window.__eb) return;
@@ -20,8 +20,9 @@ SNAP = r"""
   const slot = n => { const e = $(`[data-action="skill-${n}"][data-potion-pick]`) || $(`.skill.s${n}[data-qty]`); return e ? +e.dataset.qty : null; };
   const board = {}, mvp = {}, spots = {};
   document.querySelectorAll('#modal-layer [data-boss-countdown]').forEach(e => board[e.dataset.bossCountdown] = e.textContent.trim());
-  document.querySelectorAll('#modal-layer [data-boss-mvp]').forEach(e => { mvp[e.dataset.bossMvp] = e.textContent.trim();
-    const p = (e.parentElement?.parentElement?.innerText || '').match(/X:\s*(\d+)\s*Y:\s*(\d+)/); if (p) spots[e.dataset.bossMvp] = [+p[1], +p[2]]; });
+  document.querySelectorAll('#modal-layer [data-boss-mvp]').forEach(e => mvp[e.dataset.bossMvp] = e.textContent.trim());
+  document.querySelectorAll('#modal-layer [data-boss-countdown]').forEach(e => {      // มินิบอสไม่มีบรรทัด MVP และแท็บที่ซ่อนอยู่อ่าน innerText ไม่ได้
+    const p = (e.parentElement?.textContent || '').match(/X:\s*(\d+)\s*Y:\s*(\d+)/); if (p) spots[e.dataset.bossCountdown] = [+p[1], +p[2]]; });
   const pos = t('#coords').match(/X:(\d+) Y:(\d+)/), ch = t('#map-channel').match(/CH\s*(\d+)/), body = document.body.innerText;
   return { ready: !!$('#gold') && !!$('#auto-battle') && !!pos && $('#auto-battle').getClientRects().length > 0,
     map: t('#map-name'), pos: pos ? [+pos[1], +pos[2]] : null, channel: ch ? +ch[1] : null,
@@ -39,7 +40,7 @@ SNAP = r"""
     buffsHidden: !!$('#active-buffs .bb-more'),
     bless: (() => { const e = $('#active-buffs [data-buff^="town-"]');
       return e ? {town: 'town_' + e.dataset.buff.slice(5), left: e.querySelector('.bb-time')?.textContent || ''} : null; })(),
-    bossTimer: t('#boss-timer'), idle: window.__eb ? (Date.now() - window.__eb.ownerAt) / 1000 : 1e9 };
+    stamina: t('#stamina-chip b'), bossTimer: t('#boss-timer'), idle: window.__eb ? (Date.now() - window.__eb.ownerAt) / 1000 : 1e9 };
 }
 """
 
@@ -318,6 +319,42 @@ class Game:
             self.pause(0.8 if d < 400 else 1.6)
         return False
 
+    def walk_local(self, mark):
+        """เปิดแผนที่ของแมพที่ยืนอยู่ แล้วกดจุดบนนั้นให้เกมเดินไปเอง รอจนหยุดเดิน"""
+        self.open("map", '[data-atlas-tab="local"]')
+        self.click('[data-atlas-tab="local"]')
+        if not self.appears("#modal-layer .am-map", 4000):
+            raise GameError("เปิดแผนที่ของแมพนี้ไม่ได้")
+        self.click(f'#modal-layer [data-am-go="{mark}"]', force=True)
+        self.pause(0.8)
+        self.close()
+        still, last, end = 0, None, time.time() + 45
+        while still < 4 and time.time() < end:
+            pos = self.snap()["pos"]
+            still = still + 1 if pos == last else 0
+            last = pos
+            self.pause(0.4)
+
+    def to_isle(self, isle):
+        """หมู่เกาะดาราลอยฟ้า: เดินไปมินิเกทของเกาะที่ยืนอยู่ กด E แล้วเลือกเกาะปลายทาง"""
+        self.set_auto(False)                    # AUTO แย่งเดินไปหามอน
+        for _ in range(3):
+            here = isle_of(self.snap()["pos"])
+            if here == isle:
+                return
+            self.walk_local(f"mark:g{here}")
+            self.key("e")
+            if not self.appears(".sg-card", 2500):
+                self.close()
+                continue
+            self.click(f'.sg-card .sg-pin[data-gate="{isle}"]', force=True)
+            if self.wait(lambda s: s["pos"] and isle_of(s["pos"]) == isle, 8, 0.3):
+                self.pause(1.5)
+                self.close()
+                return
+            self.close()
+        raise GameError(f"ไปเกาะ{ISLES[isle]}ไม่สำเร็จ")
+
     # ---------- บอส ----------
     def run_to_boss(self, target, limit=15):
         """กดวิ่งหาบอสบนกระดานที่เปิดอยู่ ซ้ำจนหน้าต่างปิด
@@ -325,6 +362,8 @@ class Game:
         end = time.time() + limit
         while time.time() < end:
             self.spot = self.snap()["spots"].get(target)
+            if "#m" in target:                  # มินิบอสอยู่ในแท็บที่ซ่อนไว้
+                self.click('[data-boss-tab="mini"]')
             self.click(f'[data-boss-route="{target}"]')
             self.pause(0.25)
             if not self.snap()["modal"]:

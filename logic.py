@@ -10,13 +10,29 @@ MAPS = {
     "abandoned_mine": "เหมืองร้าง", "ruined_castle": "ปราสาทร้าง",
     "capital": "นครหลวงแห่งธาตุ", "town_water": "เมืองวารี", "town_fire": "เมืองอัคนี",
     "town_wind": "เมืองวายุ", "town_dark": "เมืองรัตติกาล", "town_earth": "เมืองปฐพี",
-    "town_light": "เมืองประภา",
+    "town_light": "เมืองประภา", "astral_isles": "หมู่เกาะดาราลอยฟ้า",
 }
 BOSS_MAPS = {
     "origin": "Elderroot", "harbor": "Kraken", "lava": "Magma Titan", "snow": "Ymir",
     "jungle": "Viridrax", "dark_fog": "Morthane", "death_valley": "Gorath",
     "spirit_lake": "Miralune", "abandoned_mine": "Ferrumax", "ruined_castle": "Vhalzor",
+    # รหัสบนกระดานบอส: แมพ, แมพ#2 = บอสตัวที่สองของแมพ, แมพ#m = มินิบอส
+    "astral_isles": "Astraeon", "astral_isles#2": "Lunareth", "astral_isles#3": "Solgrave",
+    "origin#m": "Mosshorn", "harbor#m": "Barnacle King", "lava#m": "Cinder Salamander", "snow#m": "Glacier Mammoth",
+    "jungle#m": "Emerald Fang", "dark_fog#m": "Lantern Widow", "death_valley#m": "Skullhorn Rhino", "spirit_lake#m": "Koi Empress",
+    "abandoned_mine#m": "Ironclaw Mole", "ruined_castle#m": "Headless Executioner",
+    "astral_isles#m": "Comet Griffin", "astral_isles#m2": "Chrono Minotaur",
 }
+FARM_MAPS = [b for b in BOSS_MAPS if "#" not in b]
+
+# หมู่เกาะดาราลอยฟ้า: วาร์ปเข้ามาจะอยู่ท่าเรือซึ่งไม่มีมอน ต้องต่อมินิเกท (ฟรี) ไปเกาะที่มอนอยู่
+ISLES = ["ท่าเรือเมฆา", "ทุ่งดอกไม้ดารา", "ป่าคริสตัล", "วิหารจันทรา", "ผาอสนีบาต", "เตาหลอมสุริยัน",
+         "สุสานมังกรฟ้า", "หอสมุดกาลเวลา", "ธารสุญญะ", "บัลลังก์ดารา"]
+ISLE_AT = [(1500, 4680), (3720, 2080), (3640, 7220), (5760, 4640), (8080, 1960), (7980, 7280),
+           (10160, 4620), (12420, 2060), (12340, 7220), (14480, 4660)]
+ISLE_MOBS = {1: ["Starbloom Stag"], 2: ["Crystal Scarab"], 3: ["Moon Temple Guardian", "Crystal Scarab"], 4: ["Thunder Roc"],
+             5: ["Sunforge Centurion"], 6: ["Fallen Sky Drake", "Sunforge Centurion"], 7: ["Hourglass Sage"],
+             8: ["Void Manta"], 9: ["Astral Templar", "Void Manta"]}
 DATA = json.loads((Path(__file__).parent / "recipes.json").read_text(encoding="utf8"))
 MATERIALS, BOSS_NAMES, MOBS = DATA["materials"], DATA["boss_names"], DATA["mobs"]
 RECIPES = {r["id"]: r for line in DATA["lines"].values() for r in line["recipes"]}
@@ -51,6 +67,21 @@ DEFAULT = {'url': 'https://eleorigins.online/play',
              'amount': 300,
              'max_gold_per_trip': 250000,
              'keep_gold': 500000}}
+
+
+def boss_map(boss):
+    """รหัสบอสบนกระดาน -> แมพที่ต้องวาร์ปไป"""
+    return boss.split("#")[0]
+
+
+def isle_of(pos):
+    """เกาะที่ยืนอยู่"""
+    return min(range(len(ISLE_AT)), key=lambda i: (pos[0] - ISLE_AT[i][0]) ** 2 + (pos[1] - ISLE_AT[i][1]) ** 2)
+
+
+def isle_for(mobs):
+    """เกาะที่มีมอนที่เลือกมากที่สุด เท่ากันเอาเกาะที่ไม่มีมอนอื่นปน ไม่ได้เลือกมอนเลย = เกาะที่ง่ายที่สุด"""
+    return max(ISLE_MOBS, key=lambda i: (len(set(mobs) & set(ISLE_MOBS[i])), -len(ISLE_MOBS[i]), -i))
 
 
 def map_id(name):
@@ -176,7 +207,7 @@ def validate(cfg):
     if not b:
         e.append("ต้องเลือกบอสอย่างน้อย 1 ตัว (bosses)")
     e += [f"ไม่รู้จักแมพบอส: {m}" for m in b if m not in BOSS_MAPS]
-    if cfg.get("farm_map") not in BOSS_MAPS:
+    if cfg.get("farm_map") not in FARM_MAPS:
         e.append(f"ไม่รู้จักแมพฟาร์ม: {cfg.get('farm_map')}")
     if cfg.get("farm_mode") not in ("gold", "material"):
         e.append("ต้องเลือกว่าจะฟาร์มทองหรือวัตถุดิบ")

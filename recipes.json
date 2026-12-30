@@ -5490,7 +5490,22 @@
 "death_valley": "Gorath, Doom Colossus",
 "spirit_lake": "Miralune, Spirit Leviathan",
 "abandoned_mine": "Ferrumax, Mine Colossus",
-"ruined_castle": "Vhalzor, The Ruined King"
+"ruined_castle": "Vhalzor, The Ruined King",
+"astral_isles": "Astraeon, Emperor of Stars",
+"astral_isles#2": "Lunareth, Nine-Tailed Moon",
+"astral_isles#3": "Solgrave, Dragon of the Dead Sun",
+"origin#m": "Mosshorn",
+"harbor#m": "Barnacle King",
+"lava#m": "Cinder Salamander",
+"snow#m": "Glacier Mammoth",
+"jungle#m": "Emerald Fang",
+"dark_fog#m": "Lantern Widow",
+"death_valley#m": "Skullhorn Rhino",
+"spirit_lake#m": "Koi Empress",
+"abandoned_mine#m": "Ironclaw Mole",
+"ruined_castle#m": "Headless Executioner",
+"astral_isles#m": "Comet Griffin",
+"astral_isles#m2": "Chrono Minotaur"
 },
 "mobs": {
 "origin": [
@@ -5611,6 +5626,44 @@
 {
 "name": "Ruined Arcane Sentinel",
 "level": 149
+}
+],
+"astral_isles": [
+{
+"name": "Starbloom Stag",
+"level": 152
+},
+{
+"name": "Crystal Scarab",
+"level": 158
+},
+{
+"name": "Moon Temple Guardian",
+"level": 164
+},
+{
+"name": "Thunder Roc",
+"level": 170
+},
+{
+"name": "Sunforge Centurion",
+"level": 176
+},
+{
+"name": "Fallen Sky Drake",
+"level": 182
+},
+{
+"name": "Hourglass Sage",
+"level": 188
+},
+{
+"name": "Void Manta",
+"level": 193
+},
+{
+"name": "Astral Templar",
+"level": 198
 }
 ]
 }

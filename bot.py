@@ -16,8 +16,8 @@ import giant
 import temple
 import update
 from game import INIT, Game, GameError, Interrupted
-from logic import (BLESSINGS, BOSS_MAPS, parse_countdown, BOSS_NAMES, DEFAULT, MAPS, MATERIALS, FarmWatch, Schedule, best_farm, describe,
-                   map_id, missing, needed_bosses, plan_purchase)
+from logic import (BLESSINGS, BOSS_MAPS, parse_countdown, BOSS_NAMES, DEFAULT, ISLES, MAPS, MATERIALS, FarmWatch, Schedule, best_farm, boss_map,
+                   describe, isle_for, isle_of, map_id, missing, needed_bosses, plan_purchase)
 
 HERE = Path(__file__).parent
 CENTER = (2600, 1500)                # กลางแมพบอส ทุกแมพขนาดเท่ากัน
@@ -99,7 +99,7 @@ class Bot:
         self.shop_after = self.bless_after = self.temple_after = self.giant_after = self.cave_after = 0
         self.temple_day = temple.Day(self.temple_file)
         self.cave_day = temple.Day(self.cave_file, 2)
-        self.bless_other = None
+        self.bless_other = self.stamina_told = None
         self.bless_until = self.bless_blind = 0      # พรหมดเมื่อไหร่ / เริ่มมองไม่เห็นไอคอนเมื่อไหร่
         self.farm_map, self.mobs = cfg["farm_map"], tuple(cfg["farm_mobs"])
         self.bag_at, self.told = 0, None
@@ -391,11 +391,11 @@ class Bot:
 
     # ---------- ล่าบอส ----------
     def hunt(self, m):
-        g, name = self.game, BOSS_MAPS[m]
+        g, name, place = self.game, BOSS_MAPS[m], boss_map(m)
         self.ctl.status = f"ไปรอ {name}"
-        self.ctl.log(f"ออกไปรอ {name} ที่{MAPS[m]}")
+        self.ctl.log(f"ออกไปรอ {name} ที่{MAPS[place]}")
         try:
-            g.warp(m)
+            g.warp(place)
         except GameError as e:
             self.sched.skip(m, time.time() + 1500)
             raise GameError(f"ข้าม {name} รอบนี้: {e}")
@@ -408,7 +408,7 @@ class Bot:
             return
         # เดินไปกลางแมพจนเหลือ 5 วิ บอสสุ่มจุดเกิด ยืนกลางจะไปถึงได้ใกล้สุดโดยเฉลี่ย
         limit = self.sched.spawn[m] - 5
-        if limit > time.time() and not g.walk_to(*CENTER, 150, limit):
+        if place != "astral_isles" and limit > time.time() and not g.walk_to(*CENTER, 150, limit):     # หมู่เกาะไม่มีพื้นกลางแมพ
             self.ctl.log("ยังเดินไม่ถึงกลางแมพ แต่บอสใกล้เกิดแล้ว รอตรงนี้")
         self.sched.update(g.board()["board"], time.time())
         self.ctl.status = f"รอ {name} เกิด"
@@ -428,7 +428,7 @@ class Bot:
         after = g.bag()
         loot = [f"{k} +{n - bag.get(k, 0)}" for k, n in after.items()
                 if n > bag.get(k, 0) and ("Chest" in k or "Sigil" in k or "Scale" in k)]
-        result = {True: "ได้ MVP", False: "ไม่ได้ MVP", None: "ตีไม่จบในเวลา"}[won]
+        result = {True: "ได้ MVP", False: "ตีจบแล้ว" if "#m" in m else "ไม่ได้ MVP", None: "ตีไม่จบในเวลา"}[won]
         self.ctl.log(f"{name}: {result}" + (" · ได้ " + ", ".join(loot) if loot else ""))
         if won is None:
             self.sched.skip(m, time.time() + 300)
@@ -442,23 +442,26 @@ class Bot:
         if m in self.targets and mobs in ((), self.targets[m]) and not old:
             return
         try:
-            self.game.set_targets(BOSS_NAMES[m], mobs or old)
+            boss = "" if m == "astral_isles" else BOSS_NAMES[m]      # บอสหมู่เกาะอยู่คนละเกาะ AUTO จะเดินฝ่ามอนไปหา
+            self.game.set_targets(boss, mobs or old)
             self.keep(m, None)
         except (GameError, PWError) as e:
             self.aim_failed(m, e)
         self.targets[m] = mobs
 
     def aim_boss(self, m):
-        """ให้ AUTO ตีบอสอย่างเดียว ไม่อย่างนั้นจะเดินไปหามอนที่อยู่ใกล้กว่า"""
-        if self.targets.get(m) == BOSS_ONLY:
+        """ให้ AUTO ตีบอสอย่างเดียว ไม่อย่างนั้นจะเดินไปหามอนที่อยู่ใกล้กว่า
+        ตั้งแต่แพตช์ 30 ธ.ค. บอสแต่ละตัวรวมมินิบอสมีช่องติ๊กแยก ตัวที่ไม่ได้ติ๊ก AUTO จะยืนเฉย"""
+        place, want = boss_map(m), (BOSS_ONLY, m)
+        if self.targets.get(place) == want:
             return
         try:
-            before = self.game.set_targets(BOSS_NAMES[m], alone=True)
+            before = [n for n in self.game.set_targets(BOSS_NAMES[m], alone=True) if n not in BOSS_NAMES.values()]
             if before:
-                self.keep(m, before)
+                self.keep(place, before)
         except (GameError, PWError) as e:
-            self.aim_failed(m, e)
-        self.targets[m] = BOSS_ONLY
+            self.aim_failed(place, e)
+        self.targets[place] = want
 
     def aim_failed(self, m, e):
         self.ctl.log(f"ตั้งเป้าหมาย AUTO ที่{MAPS[m]}ไม่ได้ ให้ตั้งเองในเกม ({str(e).splitlines()[0][:80]})", True)
@@ -478,18 +481,18 @@ class Bot:
             return {}
 
     def fight(self, m, limit=120):
-        """คืน True ได้ MVP, False บอสตายแต่ไม่ได้, None หมดเวลา"""
-        g, name = self.game, BOSS_NAMES[m]
+        """คืน True ได้ MVP, False บอสตายแต่ไม่ได้, None หมดเวลา (บอสเลือดเยอะ ถ้ายังตีโดนอยู่จะตีต่อได้ถึง 10 นาที)"""
+        g, name, place = self.game, BOSS_NAMES[m], boss_map(m)
         start = pressed = seen = time.time()
         misses = looks = 0                       # คลิกล็อกบอสไม่ติดกี่ครั้ง ครบ 3 ปล่อยให้ AUTO เลือกเอง
-        while time.time() - start < limit:
+        while time.time() - start < limit or (time.time() - seen < 10 and time.time() - start < 600):
             s, now = g.snap(), time.time()
             if s["dead"]:
                 g.pause(0.5)
                 return g.snap()["iWon"]
-            if map_id(s["map"]) != m:
+            if map_id(s["map"]) != place:
                 self.ctl.log("ตายระหว่างตีบอส กลับเข้าไปใหม่")
-                g.warp(m)
+                g.warp(place)
                 pressed = 0
             elif name in s["target"]:
                 seen = now                       # กำลังตีบอสอยู่ ห้ามกดวิ่งซ้ำ จะเดินออกจากบอส
@@ -557,8 +560,17 @@ class Bot:
             g.warp(m)
             self.watch.gold = None
         self.aim(m, self.mobs)
+        where = MAPS[m]
+        if m == "astral_isles":
+            isle = isle_for(self.mobs)
+            where = f"เกาะ{ISLES[isle]}"
+            if isle_of(g.snap()["pos"]) != isle:
+                self.ctl.log(f"ต่อมินิเกทไป{where}")
+                g.to_isle(isle)
+                self.watch.gold = None
         g.set_auto(True)
-        self.ctl.status = f"ฟาร์มที่{MAPS[m]}"
+        self.ctl.status = f"ฟาร์มที่{where}"
+        self.tell_stamina(g.snap()["stamina"])
         self.show_next()
         s = g.snap()
         why = self.watch.feed(time.time(), s["gold"] or 0, s["pos"])
@@ -567,6 +579,13 @@ class Bot:
         elif self.watch.healthy:
             self.trouble = 0
         g.pause(3)
+
+    def tell_stamina(self, left):
+        """หมดแล้วมอนไม่ให้ EXP และให้ทองน้อยลงจนถึงเที่ยงคืน บอกครั้งเดียวต่อวัน"""
+        today = f"{datetime.now():%Y-%m-%d}"
+        if left == "0:00" and self.stamina_told != today:
+            self.stamina_told = today
+            self.ctl.log("สตามิน่าวันนี้หมดแล้ว มอนไม่ให้ EXP และทองลดลงจนถึง 00:00 (มียาฟื้นสตามิน่าให้กดใช้เองในกระเป๋า)", True)
 
     def unstick(self, why):
         self.trouble += 1

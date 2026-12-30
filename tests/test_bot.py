@@ -120,6 +120,14 @@ CASES += [
  ("cave_party", "caveMock({party:3})", "false", lambda g, l, s, c: g["C"]["runs"] == 0 and g["log"].count("go origin") == 1 and g["map"] == "death_valley", 25),
 ]
 C.update({k: {**CFG, "cave_level": "hard"} for k in ("cave_win", "cave_used", "cave_party")})
+CASES += [
+ ("mini_boss", "G.spawn={'snow#m':Date.now()+15e3}", "G.chest>0&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("route snow#m") == 1 and g["targets"]["snow"] == ["Glacier Mammoth"] and not g.get("stray") and any("Glacier Mammoth" in x and "ออกไปรอ" in x for x in l) and not any("ติดปัญหา" in x for x in l), 45),
+ ("isle_boss", "G.spawn={'astral_isles#2':Date.now()+15e3}", "G.chest>0&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("route astral_isles#2") == 1 and g["targets"]["astral_isles"] == ["Lunareth, Nine-Tailed Moon"] and not any("ติดปัญหา" in x for x in l), 45),
+ ("two_bosses", "G.spawn={snow:Date.now()+15e3,'snow#m':Date.now()+15e3}", "G.chest>1&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("route snow") == 1 and g["log"].count("route snow#m") == 1 and not g.get("stray"), 60),
+ ("isle_farm", "0", "G.auto&&G.gold>1003000&&G.map==='astral_isles'", lambda g, l, s, c: g["log"].count("isle 9") == 1 and "gate 0" in g["log"] and g["targets"]["astral_isles"] == ["Void Manta", "Astral Templar"] and not any("ติดปัญหา" in x for x in l), 40),
+]
+C.update({"mini_boss": {**CFG, "bosses": ["snow#m"]}, "isle_boss": {**CFG, "bosses": ["astral_isles#2"]}, "two_bosses": {**CFG, "bosses": ["snow", "snow#m"]},
+          "isle_farm": {**CFG, "farm_map": "astral_isles", "farm_mobs": ["Void Manta", "Astral Templar"]}})
 if __name__ == "__main__":
     def chat(pg, ctl, st, t, lines):
         leave("W.boss();document.querySelector('#chat-input').focus();document.querySelector('#chat-input').value='hi'")(pg, ctl, st, t, lines)
