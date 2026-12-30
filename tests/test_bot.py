@@ -128,6 +128,11 @@ CASES += [
 ]
 C.update({"mini_boss": {**CFG, "bosses": ["snow#m"]}, "isle_boss": {**CFG, "bosses": ["astral_isles#2"]}, "two_bosses": {**CFG, "bosses": ["snow", "snow#m"]},
           "isle_farm": {**CFG, "farm_map": "astral_isles", "farm_mobs": ["Void Manta", "Astral Templar"]}})
+CASES += [
+ ("weak_wait", "G.spawn={snow:Date.now()+15e3};G.rest=20", "G.chest>0&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("route snow") == 2 and g["log"].count("left snow") == 1 and g["log"].count("go death_valley") >= 2 and sum("ถอยไปฟาร์มรอให้หมด" in x for x in l) == 1 and not g.get("stray") and not any("ติดปัญหา" in x for x in l), 75),
+ ("weak_short", "G.spawn={snow:Date.now()+15e3};G.rest=4", "G.chest>0&&G.map==='death_valley'&&G.auto", lambda g, l, s, c: g["log"].count("route snow") == 1 and not any("ถอยไปฟาร์มรอ" in x for x in l), 50),
+]
+C.update({k: {**CFG, "bosses": ["snow"]} for k in ("weak_wait", "weak_short")})
 CASES += [("farm_only", "G.spawn={death_valley:Date.now()-1e3,snow:Date.now()+5e3}", "G.auto&&G.gold>1004000&&G.map==='death_valley'",
            lambda g, l, s, c: not any(x.startswith("route") for x in g["log"]) and "Gorath" not in str(g["targets"].get("death_valley")) and not any("ติดปัญหา" in x or "ออกไปรอ" in x for x in l), 40)]
 C["farm_only"] = {**CFG, "bosses": []}

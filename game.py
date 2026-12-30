@@ -37,6 +37,10 @@ SNAP = r"""
     slot: (() => { try { return sessionStorage.getItem('eo_hall_pick') || ''; } catch { return ''; } })(),
     iWon: /คุณคือ MVP/.test(body),
     target: $('#target-panel')?.classList.contains('hidden') ? '' : t('#target-name'),
+    // ดาเมจใส่บอสใหญ่ −40% หลังชนะบอส: เกมเริ่มนับ 1 นาทีเมื่อตีบอสใหญ่ตัวถัดไปครั้งแรก ก่อนนั้นป้ายไม่มีเวลา
+    rest: (() => { const m = t('.target-rest:not([hidden]) > span:last-child').match(/(\d+):(\d\d)/) || [];
+      return m[1] ? +m[1] * 60 + +m[2] : 0; })(),
+    targetHp: parseFloat($('#target-hp')?.style.width) || 0,
     buffsHidden: !!$('#active-buffs .bb-more'),
     bless: (() => { const e = $('#active-buffs [data-buff^="town-"]');
       return e ? {town: 'town_' + e.dataset.buff.slice(5), left: e.querySelector('.bb-time')?.textContent || ''} : null; })(),

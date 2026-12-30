@@ -485,6 +485,7 @@ class Bot:
         """คืน True ได้ MVP, False บอสตายแต่ไม่ได้, None หมดเวลา (บอสเลือดเยอะ ถ้ายังตีโดนอยู่จะตีต่อได้ถึง 10 นาที)"""
         g, name, place = self.game, BOSS_NAMES[m], boss_map(m)
         start = pressed = seen = time.time()
+        weak_at, rested = 0, "#m" in m           # มินิบอสไม่โดนดีบัฟ
         misses = looks = 0                       # คลิกล็อกบอสไม่ติดกี่ครั้ง ครบ 3 ปล่อยให้ AUTO เลือกเอง
         while time.time() - start < limit or (time.time() - seen < 10 and time.time() - start < 600):
             s, now = g.snap(), time.time()
@@ -497,6 +498,13 @@ class Bot:
                 pressed = 0
             elif name in s["target"]:
                 seen = now                       # กำลังตีบอสอยู่ ห้ามกดวิ่งซ้ำ จะเดินออกจากบอส
+                if s["rest"] and not rested:
+                    weak_at = weak_at or now
+                    if now - weak_at > 6 and s["targetHp"] > 60:     # บอสที่ตายไวอยู่แล้วตีต่อเลย ไม่ต้องถอย
+                        rested = True
+                        start += self.sit_out(m, s["rest"])
+                        seen = pressed = 0
+                        continue
                 if not s["auto"] and not s["modal"]:
                     g.set_auto(True)
             elif not g.spot and looks < 3:
@@ -523,6 +531,18 @@ class Bot:
                 pressed = time.time()
             g.pause(0.2)
         return None
+
+    def sit_out(self, m, left):
+        """ดาเมจ −40% เริ่มนับแล้วเพราะตีบอสไปหนึ่งที ถอยไปฟาร์มจนหมด แล้วกลับไปตีเต็มดาเมจ คืนเวลาที่ใช้"""
+        start = time.time()
+        self.ctl.log(f"ดาเมจ −40% อีก {left} วินาที ถอยไปฟาร์มรอให้หมด แล้วค่อยกลับไปตี {BOSS_MAPS[m]}")
+        while time.time() < start + left:
+            self.farm()
+            self.game.pause(min(1, max(0.1, start + left - time.time())))
+        self.ctl.status = f"ตี {BOSS_MAPS[m]}"
+        self.game.warp(boss_map(m))
+        self.aim_boss(m)
+        return time.time() - start
 
     # ---------- ฟาร์ม ----------
     def plan_farm(self):
